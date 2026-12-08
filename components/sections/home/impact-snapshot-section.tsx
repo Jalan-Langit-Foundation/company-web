@@ -57,9 +57,20 @@ function CounterCard({ stat, isVisible }: { stat: ImpactStat; isVisible: boolean
   );
 }
 
-export function ImpactSnapshotSection() {
+interface ImpactSnapshotSectionProps {
+  /**
+   * "section" (default): strip penuh dengan latar bergradasi, dipakai di homepage.
+   * "embedded": kartu putih bersudut bulat di dalam lebar konten, untuk disisipkan di dalam section lain.
+   */
+  variant?: "section" | "embedded";
+}
+
+export function ImpactSnapshotSection({
+  variant = "section",
+}: ImpactSnapshotSectionProps) {
   const sectionRef = React.useRef<HTMLElement | null>(null);
   const [isVisible, setIsVisible] = React.useState(false);
+  const isEmbedded = variant === "embedded";
 
   React.useEffect(() => {
     const observer = new IntersectionObserver(
@@ -79,31 +90,39 @@ export function ImpactSnapshotSection() {
     return () => observer.disconnect();
   }, []);
 
+  const desktopGrid = (
+    <div className="grid grid-cols-4 divide-x divide-slate-200/70">
+      {IMPACT_STATS.map((stat, index) => (
+        <CounterCard
+          key={stat.id || index}
+          stat={stat}
+          isVisible={isVisible}
+        />
+      ))}
+    </div>
+  );
+
   return (
     <section
       ref={sectionRef}
       id="impact-snapshot"
       aria-label="Ringkasan Dampak Kebaikan"
       className={cn(
-        "relative w-full overflow-hidden py-8 sm:py-10 lg:py-14",
-        "bg-[linear-gradient(110deg,#F6FAFD_0%,#FFFFFF_30%,#EDF7FD_50%,#FFFFFF_70%,#F6FAFD_100%)]",
-        "animate-gradient-flow",
-        "border-y border-slate-100 shadow-[0_2px_12px_rgba(60,149,200,0.03)]"
+        "relative w-full overflow-hidden",
+        isEmbedded
+          ? "rounded-3xl border border-slate-200 bg-white py-6 sm:py-8 shadow-[0_8px_24px_rgba(0,0,0,0.04)]"
+          : "py-8 sm:py-10 lg:py-14 bg-[linear-gradient(110deg,#F6FAFD_0%,#FFFFFF_30%,#EDF7FD_50%,#FFFFFF_70%,#F6FAFD_100%)] animate-gradient-flow border-y border-slate-100 shadow-[0_2px_12px_rgba(60,149,200,0.03)]"
       )}
     >
       {/* Tampilan Desktop: 4 Kolom Pas 1 Baris */}
       <div className="hidden lg:block">
-        <Container size="xl" className="relative z-10">
-          <div className="grid grid-cols-4 divide-x divide-slate-200/70">
-            {IMPACT_STATS.map((stat, index) => (
-              <CounterCard
-                key={stat.id || index}
-                stat={stat}
-                isVisible={isVisible}
-              />
-            ))}
-          </div>
-        </Container>
+        {isEmbedded ? (
+          <div className="relative z-10 px-4">{desktopGrid}</div>
+        ) : (
+          <Container size="xl" className="relative z-10">
+            {desktopGrid}
+          </Container>
+        )}
       </div>
 
       {/* Tampilan Mobile & Tablet: 1 Baris Penuh dengan Animasi Looping Kanan ke Kiri */}
@@ -137,4 +156,3 @@ export function ImpactSnapshotSection() {
     </section>
   );
 }
-

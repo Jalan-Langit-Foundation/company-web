@@ -18,6 +18,11 @@ interface CardVector {
   scaleY: number;
 }
 
+interface LangitValuesSectionProps {
+  /** Selalu tampil tanpa menunggu tombol "Baca Selengkapnya" (halaman /tentang-kami). */
+  alwaysExpanded?: boolean;
+}
+
 const DEFAULT_VECTORS: CardVector[] = [
   { dx: 0, dy: 300, rot: -16, skew: -14, scaleX: 0.52, scaleY: 0.44 },
   { dx: 0, dy: 300, rot: -10, skew: -8, scaleX: 0.52, scaleY: 0.44 },
@@ -27,8 +32,11 @@ const DEFAULT_VECTORS: CardVector[] = [
   { dx: 0, dy: 300, rot: 16, skew: 14, scaleX: 0.52, scaleY: 0.44 },
 ];
 
-export function LangitValuesSection() {
-  const { isExpanded } = useAboutValues();
+export function LangitValuesSection({
+  alwaysExpanded = false,
+}: LangitValuesSectionProps) {
+  const { isExpanded: storeExpanded } = useAboutValues();
+  const isExpanded = alwaysExpanded || storeExpanded;
   const [isBoxOpen, setIsBoxOpen] = React.useState(false);
   const [animState, setAnimState] = React.useState<
     "idle-open" | "sucking" | "idle-closed" | "popping" | "expanding-space"
