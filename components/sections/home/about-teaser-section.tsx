@@ -2,12 +2,26 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { ABOUT_TEASER_DATA } from "@/content/homepage";
 import { useAboutValues } from "@/hooks";
 
-export function AboutTeaserSection() {
+interface AboutTeaserSectionProps {
+  /** Sembunyikan tombol "Baca Selengkapnya". */
+  hideCta?: boolean;
+  /** Jika diisi, CTA menjadi link ke halaman ini, bukan tombol buka/tutup. */
+  ctaHref?: string;
+}
+
+const CTA_CLASS_NAME =
+  "inline-flex items-center gap-1.5 font-medium text-[#3C95C8] hover:text-[#2c7ca9] font-['Lato',sans-serif] text-sm sm:text-base transition-colors cursor-pointer";
+
+export function AboutTeaserSection({
+  hideCta = false,
+  ctaHref,
+}: AboutTeaserSectionProps) {
   const { isExpanded, toggle } = useAboutValues();
 
   const handleToggle = (e: React.MouseEvent) => {
@@ -29,7 +43,7 @@ export function AboutTeaserSection() {
     <section
       id="tentang-kami"
       aria-label="Tentang Jalan Langit Foundation"
-      className="w-full bg-white py-12 sm:py-20 lg:py-24 border-b border-slate-200/80 transition-colors scroll-mt-16"
+      className="w-full bg-white py-10 sm:py-14 lg:py-16 border-b border-slate-200/80 transition-colors scroll-mt-16"
     >
       <Container size="xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 lg:gap-14 xl:gap-16 items-start">
@@ -96,23 +110,34 @@ export function AboutTeaserSection() {
               ))}
             </div>
 
-            {/* Tombol CTA: Buka/Tutup Section Nilai L.A.N.G.I.T */}
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={handleToggle}
-                aria-expanded={isExpanded}
-                aria-controls="visi-misi nilai-langit"
-                className="inline-flex items-center gap-1.5 font-medium text-[#3C95C8] hover:text-[#2c7ca9] font-['Lato',sans-serif] text-sm sm:text-base transition-colors cursor-pointer"
-              >
-                <span className="leading-none">
-                  {isExpanded ? "Tutup kembali" : ABOUT_TEASER_DATA.cta.label}
-                </span>
-                <ChevronDown
-                  className={`w-4 h-4 shrink-0 ${isExpanded ? "rotate-180" : ""}`}
-                />
-              </button>
-            </div>
+            {/* Tombol CTA: Link ke halaman lain, atau Buka/Tutup Section Nilai L.A.N.G.I.T */}
+            {!hideCta && (
+              <div className="pt-1">
+                {ctaHref ? (
+                  <Link href={ctaHref} className={CTA_CLASS_NAME}>
+                    <span className="leading-none">
+                      {ABOUT_TEASER_DATA.cta.label}
+                    </span>
+                    <ArrowRight className="w-4 h-4 shrink-0" />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleToggle}
+                    aria-expanded={isExpanded}
+                    aria-controls="visi-misi nilai-langit"
+                    className={CTA_CLASS_NAME}
+                  >
+                    <span className="leading-none">
+                      {isExpanded ? "Tutup kembali" : ABOUT_TEASER_DATA.cta.label}
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 ${isExpanded ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </Container>

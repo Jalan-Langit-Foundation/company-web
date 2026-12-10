@@ -9,18 +9,37 @@ import { Button } from "@/components/ui/button";
 import { NAVBAR_LINKS, SITE_CONFIG } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
+/**
+ * Link berupa anchor (mis. "/#berita") yang halaman aslinya sudah ada di route lain.
+ * Bisa dihapus setelah href Berita diganti menjadi "/news".
+ */
+const ANCHOR_LINK_ACTIVE_PATHS: Record<string, string> = {
+  "/#berita": "/news",
+};
+
+function matchesPath(pathname: string, path: string): boolean {
+  if (path === "/") return pathname === "/";
+  return pathname === path || pathname.startsWith(`${path}/`);
+}
+
+function isHrefActive(pathname: string, href: string): boolean {
+  const anchorPath = ANCHOR_LINK_ACTIVE_PATHS[href];
+  if (anchorPath) return matchesPath(pathname, anchorPath);
+
+  // Link anchor di homepage tidak ditandai aktif berdasarkan URL
+  if (href.includes("#")) return false;
+
+  return matchesPath(pathname, href);
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = React.useState(false);
   const [isScrolled, setIsScrolled] = React.useState(false);
   const [activeDropdown, setActiveDropdown] = React.useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = React.useState<Record<string, boolean>>({});
-  const [activeSection, setActiveSection] = React.useState<string>("");
   const [prevPathname, setPrevPathname] = React.useState(pathname);
   const navRef = React.useRef<HTMLElement | null>(null);
-
-  const isClickScrollingRef = React.useRef(false);
-  const clickTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
   // Close menus on route change during render
   if (prevPathname !== pathname) {
@@ -68,132 +87,7 @@ export function Navbar() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Reset lock scroll saat user melakukan scroll manual (wheel atau touch)
-  React.useEffect(() => {
-    const handleUserScroll = () => {
-      if (isClickScrollingRef.current) {
-        isClickScrollingRef.current = false;
-        if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
-      }
-    };
-
-    window.addEventListener("wheel", handleUserScroll, { passive: true });
-    window.addEventListener("touchmove", handleUserScroll, { passive: true });
-    return () => {
-      window.removeEventListener("wheel", handleUserScroll);
-      window.removeEventListener("touchmove", handleUserScroll);
-      if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
-    };
-  }, []);
-
-  // Scrollspy: pantau section aktif saat pengunjung scroll di homepage
-  React.useEffect(() => {
-    if (pathname !== "/") return;
-
-    const sectionIds = NAVBAR_LINKS.map((link) => link.href.replace("/#", "")).filter(Boolean);
-
-    // Cek jika halaman dimuat dengan hash URL tertentu (misal /#cerita-dampak)
-    if (window.location.hash) {
-      const initialHash = window.location.hash.replace("#", "");
-      if (sectionIds.includes(initialHash)) {
-        requestAnimationFrame(() => {
-          setActiveSection(initialHash);
-        });
-      }
-    }
-
-    let rafId: number | null = null;
-
-    const updateActiveSection = () => {
-      if (isClickScrollingRef.current) return;
-
-      const scrollY = window.scrollY;
-      const viewportHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      // Offset toleransi: 64px tinggi navbar + ~66px batas baca pengguna
-      const offset = 130;
-
-      // 1. Jika masih berada di area Hero / Snapshot paling atas
-      const firstSection = document.getElementById(sectionIds[0]);
-      if (scrollY < 100 || (firstSection && firstSection.getBoundingClientRect().top > offset + 60)) {
-        setActiveSection("");
-        return;
-      }
-
-      // 2. Jika sudah mencapai bagian paling bawah halaman (Footer / Kontak)
-      if (viewportHeight + scrollY >= documentHeight - 50) {
-        setActiveSection(sectionIds[sectionIds.length - 1]);
-        return;
-      }
-
-      // 3. Cari section yang garis pandangnya (offset) sedang berada di dalam section tersebut
-      let foundId = "";
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= offset && rect.bottom > offset) {
-          foundId = id;
-          break;
-        }
-      }
-
-      // 4. Fallback jika berada di sela section (misal video-pilihan di antara program & cerita-dampak)
-      if (!foundId) {
-        for (const id of sectionIds) {
-          const el = document.getElementById(id);
-          if (!el) continue;
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= offset) {
-            foundId = id;
-          }
-        }
-      }
-
-      if (foundId) {
-        setActiveSection(foundId);
-      }
-    };
-
-    const handleScroll = () => {
-      if (rafId !== null) return;
-      rafId = requestAnimationFrame(() => {
-        updateActiveSection();
-        rafId = null;
-      });
-    };
-
-    // Jalankan kalkulasi posisi awal setelah render
-    updateActiveSection();
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll, { passive: true });
-
-    return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-    };
-  }, [pathname]);
-
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href.startsWith("/#") && pathname === "/") {
-      e.preventDefault();
-      const targetId = href.replace("/#", "");
-      const targetElement = document.getElementById(targetId);
-      if (targetElement) {
-        isClickScrollingRef.current = true;
-        setActiveSection(targetId);
-
-        targetElement.scrollIntoView({ behavior: "smooth" });
-        window.history.pushState(null, "", href);
-
-        if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
-        clickTimeoutRef.current = setTimeout(() => {
-          isClickScrollingRef.current = false;
-        }, 900);
-      }
-    }
+  const handleNavClick = () => {
     setIsOpen(false);
     setActiveDropdown(null);
   };
@@ -227,8 +121,8 @@ export function Navbar() {
             onClick={() => {
               if (pathname === "/") {
                 window.scrollTo({ top: 0, behavior: "smooth" });
-                setActiveSection("");
               }
+              handleNavClick();
             }}
             className="group flex items-center transition-transform duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C95C8] rounded-lg"
             aria-label="Beranda Yayasan Jalan Langit"
@@ -247,14 +141,9 @@ export function Navbar() {
           <ul className="hidden lg:flex h-full items-center gap-5 xl:gap-7 list-none m-0 p-0">
             {NAVBAR_LINKS.map((item) => {
               const hasChildren = Boolean(item.children && item.children.length > 0);
-              const targetId = item.href.replace("/#", "");
-              const isCurrentSection = pathname === "/" && activeSection === targetId;
               const isActive =
-                isCurrentSection ||
-                (pathname !== "/" && (pathname === item.href || pathname.startsWith(item.href))) ||
-                (item.children?.some(
-                  (child) => pathname === child.href || (child.href !== "/" && pathname.startsWith(child.href))
-                ) ?? false);
+                isHrefActive(pathname, item.href) ||
+                (item.children?.some((child) => isHrefActive(pathname, child.href)) ?? false);
 
               if (hasChildren) {
                 const isMenuOpen = activeDropdown === item.href;
@@ -294,13 +183,13 @@ export function Navbar() {
                     >
                       <div className="bg-white rounded-2xl p-2 shadow-xl border border-slate-100 ring-1 ring-black/5 flex flex-col gap-1">
                         {item.children?.map((child) => {
-                          const isChildActive = pathname === child.href;
+                          const isChildActive = isHrefActive(pathname, child.href);
 
                           return (
                             <Link
                               key={child.href}
                               href={child.href}
-                              onClick={(e) => handleNavClick(e, child.href)}
+                              onClick={handleNavClick}
                               className={cn(
                                 "flex flex-col px-3.5 py-2.5 rounded-xl transition-colors group",
                                 isChildActive
@@ -336,7 +225,7 @@ export function Navbar() {
                 <li key={item.href} className="h-full flex items-center">
                   <Link
                     href={item.href}
-                    onClick={(e) => handleNavClick(e, item.href)}
+                    onClick={handleNavClick}
                     className={cn(
                       "inline-flex items-center text-sm font-medium transition-colors duration-200 font-['Poppins',sans-serif] leading-none py-2 px-1",
                       "hover:text-[#3C95C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C95C8] rounded-md",
@@ -401,14 +290,9 @@ export function Navbar() {
           <ul className="flex flex-col gap-1 list-none m-0 p-0">
             {NAVBAR_LINKS.map((item) => {
               const hasChildren = Boolean(item.children && item.children.length > 0);
-              const targetId = item.href.replace("/#", "");
-              const isCurrentSection = pathname === "/" && activeSection === targetId;
               const isActive =
-                isCurrentSection ||
-                (pathname !== "/" && (pathname === item.href || pathname.startsWith(item.href))) ||
-                (item.children?.some(
-                  (child) => pathname === child.href || (child.href !== "/" && pathname.startsWith(child.href))
-                ) ?? false);
+                isHrefActive(pathname, item.href) ||
+                (item.children?.some((child) => isHrefActive(pathname, child.href)) ?? false);
 
               if (hasChildren) {
                 const isExpanded = mobileExpanded[item.href] ?? isActive;
@@ -443,13 +327,13 @@ export function Navbar() {
                       )}
                     >
                       {item.children?.map((child) => {
-                        const isChildActive = pathname === child.href;
+                        const isChildActive = isHrefActive(pathname, child.href);
 
                         return (
                           <Link
                             key={child.href}
                             href={child.href}
-                            onClick={(e) => handleNavClick(e, child.href)}
+                            onClick={handleNavClick}
                             className={cn(
                               "px-2.5 py-1.5 rounded-sm text-xs font-medium transition-colors font-['Poppins',sans-serif]",
                               isChildActive
@@ -475,7 +359,7 @@ export function Navbar() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={(e) => handleNavClick(e, item.href)}
+                    onClick={handleNavClick}
                     className={cn(
                       "flex items-center px-3 py-2 text-sm font-medium transition-colors font-['Poppins',sans-serif]",
                       isActive

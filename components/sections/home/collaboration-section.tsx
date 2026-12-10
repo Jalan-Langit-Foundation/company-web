@@ -2,43 +2,127 @@
 
 import * as React from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ChevronDown, ArrowRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/ui/section-header";
-import { useAutoPlay } from "@/hooks";
+import { useHorizontalScroll } from "@/hooks";
 import { COLLABORATION_DATA } from "@/content/homepage";
 
-// Daftar foto slideshow mandiri (berganti otomatis tiap 4 detik)
-const COLLABORATION_SLIDES = [
-  {
+// Foto tiap jenis kolaborasi (foto dan alt text sama dengan slideshow sebelumnya)
+const COLLABORATION_PHOTOS: Record<string, { src: string; alt: string }> = {
+  "mitra-brand": {
     src: "/images/programs/zakat/zakat-07.webp",
     alt: "Kolaborasi Kemitraan & CSR Jalan Langit Foundation",
   },
-  {
+  komunitas: {
     src: "/images/programs/serasi/serasi-07.webp",
     alt: "Gerakan Kolaborasi Bersama Komunitas",
   },
-  {
+  relawan: {
     src: "/images/programs/langit-box/langit-box-01.webp",
     alt: "Aksi Nyata Relawan Jalan Langit Foundation",
   },
-  {
+  magang: {
     src: "/images/programs/langit-scholarship/langit-scholarship-01.webp",
     alt: "Program Magang Berdampak & Talenta Muda",
   },
-];
+};
+
+// Mobile: 1 pasang panah putih-biru sejajar tengah foto (top-0 + aspect-video)
+const MOBILE_ARROW_WRAPPER_CLASS_NAME =
+  "sm:hidden pointer-events-none absolute top-0 left-0 right-0 aspect-video z-10 flex items-center justify-between px-2";
+
+const MOBILE_ARROW_BUTTON_CLASS_NAME =
+  "pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#3C95C8] shadow-md transition-colors hover:bg-[#EAF5FB] active:bg-[#d5ecf8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C95C8]";
+
+// Tablet & desktop: 1 pasang panah biru-putih di luar area slider
+const DESKTOP_ARROW_CLASS_NAME =
+  "hidden sm:flex absolute top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-[#3C95C8] text-white border border-[#3C95C8] shadow-md transition-all hover:bg-[#2F7EAE] hover:border-[#2F7EAE] active:bg-[#256B94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C95C8] focus-visible:ring-offset-2";
+
+const LOOP_COPIES = 3;
 
 export function CollaborationSection() {
-  const [openItem, setOpenItem] = React.useState<string>("");
-  const { currentIndex: activeSlideIndex } = useAutoPlay({
-    totalItems: COLLABORATION_SLIDES.length,
-    intervalMs: 4000,
-  });
+  // Status buka/tutup deskripsi per kartu di desktop (default: tertutup)
+  const [expanded, setExpanded] = React.useState<Record<string, boolean>>({});
+  const { scrollRef: sliderRef } = useHorizontalScroll();
 
-  const toggleItem = (id: string) => {
-    setOpenItem((prev) => (prev === id ? "" : id));
+  const loopItems = React.useMemo(
+    () =>
+      Array.from({ length: LOOP_COPIES }, (_, copyIndex) =>
+        COLLABORATION_DATA.items.map((item) => ({
+          ...item,
+          loopKey: `${copyIndex}-${item.id}`,
+          domId: copyIndex === 1 ? item.id : undefined,
+        }))
+      ).flat(),
+    []
+  );
+
+  const getSegmentWidth = React.useCallback((el: HTMLDivElement) => {
+    const cards = el.querySelectorAll<HTMLElement>("article");
+    const baseCount = COLLABORATION_DATA.items.length;
+    if (cards.length < baseCount * LOOP_COPIES) return 0;
+
+    const firstOfMiddle = cards[baseCount];
+    const firstOfLast = cards[baseCount * 2];
+    if (!firstOfMiddle || !firstOfLast) return 0;
+
+    return firstOfLast.offsetLeft - firstOfMiddle.offsetLeft;
+  }, []);
+
+  const jumpWithoutSnap = React.useCallback(
+    (el: HTMLDivElement, targetLeft: number) => {
+      const prevSnap = el.style.scrollSnapType;
+      const prevBehavior = el.style.scrollBehavior;
+      el.style.scrollSnapType = "none";
+      el.style.scrollBehavior = "auto";
+      el.scrollLeft = targetLeft;
+      void el.offsetWidth;
+      el.style.scrollBehavior = prevBehavior;
+      el.style.scrollSnapType = prevSnap;
+    },
+    []
+  );
+
+  React.useLayoutEffect(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+
+    const segmentWidth = getSegmentWidth(el);
+    if (segmentWidth > 0) {
+      jumpWithoutSnap(el, segmentWidth);
+    }
+  }, [getSegmentWidth, jumpWithoutSnap, sliderRef]);
+
+  const toggleExpanded = (id: string) => {
+    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleScroll = (direction: "left" | "right") => {
+    const el = sliderRef.current;
+    if (!el) return;
+
+    const segmentWidth = getSegmentWidth(el);
+    if (segmentWidth <= 0) return;
+
+    const firstCard = el.querySelector<HTMLElement>("article");
+    const gap = parseFloat(getComputedStyle(el).columnGap || "16") || 16;
+    const step = firstCard ? firstCard.offsetWidth + gap : el.clientWidth * 0.8;
+
+    const maxSafeLeft = segmentWidth * 2 - el.clientWidth - step;
+    const minSafeLeft = step;
+
+    if (direction === "right" && el.scrollLeft >= maxSafeLeft) {
+      jumpWithoutSnap(el, el.scrollLeft - segmentWidth);
+    } else if (direction === "left" && el.scrollLeft <= minSafeLeft) {
+      jumpWithoutSnap(el, el.scrollLeft + segmentWidth);
+    }
+
+    el.scrollBy({
+      left: direction === "right" ? step : -step,
+      behavior: "smooth",
+    });
   };
 
   return (
@@ -48,49 +132,33 @@ export function CollaborationSection() {
       className="w-full bg-[#FAFCFE] py-12 sm:py-20 lg:py-24 border-b border-slate-200/80 relative overflow-hidden scroll-mt-16"
     >
       <Container size="xl" className="relative z-10">
-        {/* =========================================================
-            SPLIT LAYOUT: KIRI (HEADING + FOTO + BUTTONS) + KANAN (ACCORDION)
-            ========================================================= */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-14 items-start">
-          
-          {/* SISI KIRI: HEADING + DESKRIPSI + FOTO TETAP + TOMBOL HORIZONTAL */}
-          <div className="lg:col-span-5 flex flex-col space-y-6 lg:sticky lg:top-28">
-            {/* 1. Heading 2 Baris & Supporting Copy */}
-            <SectionHeader
-              headline={COLLABORATION_DATA.headline}
-              description={COLLABORATION_DATA.supportingCopy}
-              multiline
-            />
-
-            {/* 2. Pure Photo Slideshow Box (Rasio 16:9 di Mobile) */}
-            <div className="relative w-full aspect-video lg:aspect-auto lg:h-[220px] rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-900 group shadow-none hover:shadow-[0_12px_32px_rgba(0,0,0,0.07)] transition-all duration-300 shrink-0">
-              {COLLABORATION_SLIDES.map((slide, idx) => (
-                <div
-                  key={idx}
-                  className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                    idx === activeSlideIndex ? "opacity-100 z-[1]" : "opacity-0 z-0 pointer-events-none"
-                  }`}
-                >
-                  <Image
-                    src={slide.src}
-                    alt={slide.alt}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 400px"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    priority={idx === 0}
-                  />
-                </div>
-              ))}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          {/* SISI KIRI */}
+          <div className="lg:col-span-5 lg:self-center flex flex-col gap-6 min-w-0">
+            <div className="lg:hidden">
+              <SectionHeader
+                headline={COLLABORATION_DATA.headline}
+                description={COLLABORATION_DATA.supportingCopy}
+                align="center"
+                multiline
+              />
             </div>
 
-            {/* 3. Action Buttons di Sisi Kiri (Hanya muncul di Desktop lg+) */}
-            <div className="hidden lg:flex items-center gap-2.5 pt-1">
+            <div className="hidden lg:block">
+              <SectionHeader
+                headline={COLLABORATION_DATA.headline}
+                description={COLLABORATION_DATA.supportingCopy}
+                multiline
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3">
               <Button
                 variant="outline"
                 size="md"
                 href={COLLABORATION_DATA.globalCtas.primary.href}
                 external
-                className="font-bold border-[#3C95C8] text-[#3C95C8] hover:bg-[#EAF5FB] px-4 sm:px-5 text-xs sm:text-sm whitespace-nowrap"
+                className="font-bold border-[#3C95C8] text-[#3C95C8] hover:bg-[#EAF5FB] px-6"
               >
                 Ajak Kolaborasi
               </Button>
@@ -100,103 +168,140 @@ export function CollaborationSection() {
                 size="md"
                 href={COLLABORATION_DATA.globalCtas.secondary.href}
                 external
-                className="font-bold border-[#3C95C8] text-[#3C95C8] hover:bg-[#EAF5FB] px-4 sm:px-5 text-xs sm:text-sm whitespace-nowrap"
+                className="font-bold border-[#3C95C8] text-[#3C95C8] hover:bg-[#EAF5FB] px-6"
               >
                 Gabung Kebaikan
               </Button>
             </div>
           </div>
 
-          {/* SISI KANAN: ACCORDION LIST */}
-          <div className="lg:col-span-7 space-y-3.5">
-            {COLLABORATION_DATA.items.map((item) => {
-              const isOpen = openItem === item.id;
+          {/* SISI KANAN: SLIDER */}
+          <div className="lg:col-span-7 min-w-0 relative">
+            {/* Panah mobile sejajar tengah foto */}
+            <div className={MOBILE_ARROW_WRAPPER_CLASS_NAME}>
+              <button
+                type="button"
+                onClick={() => handleScroll("left")}
+                aria-label="Lihat kolaborasi sebelumnya"
+                className={MOBILE_ARROW_BUTTON_CLASS_NAME}
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
 
-              return (
-                <div
-                  key={item.id}
-                  className={`bg-white rounded-2xl border transition-colors duration-200 overflow-hidden ${
-                    isOpen
-                      ? "border-slate-300/90 shadow-[0_12px_32px_rgba(0,0,0,0.07)]"
-                      : "border-slate-200/80 shadow-none hover:border-slate-300/90"
-                  }`}
-                >
-                  {/* Header Button Accordion */}
-                  <button
-                    type="button"
-                    onClick={() => toggleItem(item.id)}
-                    aria-expanded={isOpen}
-                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 cursor-pointer focus:outline-none group/btn"
+              <button
+                type="button"
+                onClick={() => handleScroll("right")}
+                aria-label="Lihat kolaborasi berikutnya"
+                className={MOBILE_ARROW_BUTTON_CLASS_NAME}
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Panah desktop kiri */}
+            <button
+              type="button"
+              onClick={() => handleScroll("left")}
+              aria-label="Lihat kolaborasi sebelumnya"
+              className={`${DESKTOP_ARROW_CLASS_NAME} -left-4`}
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            <div
+              ref={sliderRef}
+              className="w-full min-w-0 flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 items-stretch"
+            >
+              {loopItems.map((item) => {
+                const photo = COLLABORATION_PHOTOS[item.id];
+                const isOpen = Boolean(expanded[item.id]);
+
+                return (
+                  <article
+                    key={item.loopKey}
+                    id={item.domId}
+                    aria-labelledby={`${item.loopKey}-title`}
+                    className="group scroll-mt-24 w-[85%] sm:w-[calc(50%-0.625rem)] shrink-0 snap-start min-w-0 flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-slate-300/90 shadow-none hover:shadow-[0_12px_32px_rgba(0,0,0,0.07)] transition-all duration-300"
                   >
-                    <h3 className={`text-base font-bold font-['Poppins',sans-serif] leading-snug transition-colors ${
-                      isOpen ? "text-[#3C95C8]" : "text-[#2C2C2C]"
-                    }`}>
-                      {item.title}
-                    </h3>
+                    {photo && (
+                      <div className="relative w-full aspect-video overflow-hidden bg-slate-900 shrink-0">
+                        <Image
+                          src={photo.src}
+                          alt={photo.alt}
+                          fill
+                          sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, 360px"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      </div>
+                    )}
 
-                    <ChevronDown
-                      className={`w-5 h-5 shrink-0 transition-all duration-300 ${
-                        isOpen
-                          ? "text-[#3C95C8] rotate-180"
-                          : "text-[#555555] group-hover/btn:text-[#3C95C8]"
-                      }`}
-                    />
-                  </button>
+                    <div className="p-4 sm:p-5 flex flex-col items-center text-center flex-1 min-w-0">
+                      <h3
+                        id={`${item.loopKey}-title`}
+                        className="text-sm sm:text-[15px] font-bold text-[#2C2C2C] font-['Poppins',sans-serif] leading-snug"
+                      >
+                        {item.title}
+                      </h3>
 
-                  {/* Konten Terbuka dengan Animasi Expand Halus dari Atas ke Bawah */}
-                  <div
-                    className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
-                      isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-1 border-t border-slate-100">
-                        <p className="text-xs sm:text-sm text-[#555555] font-['Lato',sans-serif] leading-relaxed">
-                          {item.description}
-                        </p>
-
-                        <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
-                          <Link
-                            href={item.ctaHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-xs text-[#3C95C8] font-semibold font-['Poppins',sans-serif] hover:text-[#25729D] transition-colors"
-                          >
-                            <span>{item.ctaText}</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
+                      {/* Mobile: langsung terbuka; Desktop: toggle Selengkapnya/Tutup */}
+                      <div
+                        id={`${item.loopKey}-desc`}
+                        className={`w-full grid sm:transition-[grid-template-rows] sm:duration-300 sm:ease-in-out ${
+                          isOpen
+                            ? "grid-rows-[1fr]"
+                            : "grid-rows-[1fr] sm:grid-rows-[0fr]"
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <p className="pt-1.5 text-[11px] sm:text-xs text-[#555555] font-['Lato',sans-serif] leading-relaxed">
+                            {item.description}
+                          </p>
                         </div>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleExpanded(item.id)}
+                        aria-expanded={isOpen}
+                        aria-controls={`${item.loopKey}-desc`}
+                        className="mt-2 hidden sm:inline-flex w-fit items-center justify-center gap-1 text-[11px] sm:text-xs font-semibold text-[#3C95C8] hover:text-[#25729D] font-['Poppins',sans-serif] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C95C8] rounded-sm"
+                      >
+                        <span>{isOpen ? "Tutup" : "Selengkapnya"}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      <div className="mt-auto pt-4 w-full">
+                        <Button
+                          variant="outline"
+                          size="md"
+                          href={item.ctaHref}
+                          external
+                          className="w-full justify-center font-bold border-[#3C95C8] text-[#3C95C8] hover:bg-[#EAF5FB] px-4 text-xs"
+                        >
+                          {item.ctaText}
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* Action Buttons di Bawah Accordion (Hanya muncul di Mobile & Tablet <lg) */}
-            <div className="pt-1.5 sm:pt-2 flex flex-wrap items-center justify-center gap-3 w-full lg:hidden">
-              <Button
-                variant="outline"
-                size="md"
-                href={COLLABORATION_DATA.globalCtas.primary.href}
-                external
-                className="font-bold border-[#3C95C8] text-[#3C95C8] hover:bg-[#EAF5FB] px-6"
-              >
-                Ajak Kolaborasi
-              </Button>
-
-              <Button
-                variant="outline"
-                size="md"
-                href={COLLABORATION_DATA.globalCtas.secondary.href}
-                external
-                className="font-bold border-[#3C95C8] text-[#3C95C8] hover:bg-[#EAF5FB] px-6"
-              >
-                Gabung Kebaikan
-              </Button>
+                  </article>
+                );
+              })}
             </div>
-          </div>
 
+            {/* Panah desktop kanan */}
+            <button
+              type="button"
+              onClick={() => handleScroll("right")}
+              aria-label="Lihat kolaborasi berikutnya"
+              className={`${DESKTOP_ARROW_CLASS_NAME} -right-4`}
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </Container>
     </section>

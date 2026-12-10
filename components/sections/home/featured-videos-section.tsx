@@ -23,10 +23,13 @@ const VideoModal = dynamic(
 
 interface FeaturedVideosSectionProps {
   videos?: FeaturedVideo[];
+  /** Konten opsional yang disisipkan di antara header section dan slider video. */
+  afterHeader?: React.ReactNode;
 }
 
 export function FeaturedVideosSection({
   videos = FEATURED_VIDEOS_DATA.videos,
+  afterHeader,
 }: FeaturedVideosSectionProps) {
   const displayVideos = videos && videos.length > 0 ? videos : FEATURED_VIDEOS_DATA.videos;
   const [activeModalVideo, setActiveModalVideo] = React.useState<FeaturedVideo | null>(null);
@@ -48,6 +51,9 @@ export function FeaturedVideosSection({
           multiline
           className="mb-8 sm:mb-12"
         />
+
+        {/* Konten sisipan opsional (mis. statistik dampak di halaman Cerita Dampak) */}
+        {afterHeader && <div className="mb-8 sm:mb-12">{afterHeader}</div>}
 
         {/* =========================================================
             2. VIDEO SLIDER: EXACT 3 CARDS ON DESKTOP, 2 ON TABLET, 1 ON MOBILE
