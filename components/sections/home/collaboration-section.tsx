@@ -40,13 +40,89 @@ const MOBILE_ARROW_BUTTON_CLASS_NAME =
 const DESKTOP_ARROW_CLASS_NAME =
   "hidden sm:flex absolute top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-[#3C95C8] text-white border border-[#3C95C8] shadow-md transition-all hover:bg-[#2F7EAE] hover:border-[#2F7EAE] active:bg-[#256B94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C95C8] focus-visible:ring-offset-2";
 
+const LOOP_COPIES = 3;
+
 export function CollaborationSection() {
   // Status buka/tutup deskripsi per kartu di desktop (default: tertutup)
   const [expanded, setExpanded] = React.useState<Record<string, boolean>>({});
-  const { scrollRef: sliderRef, scroll: scrollSlider } = useHorizontalScroll();
+  const { scrollRef: sliderRef } = useHorizontalScroll();
+
+  const loopItems = React.useMemo(
+    () =>
+      Array.from({ length: LOOP_COPIES }, (_, copyIndex) =>
+        COLLABORATION_DATA.items.map((item) => ({
+          ...item,
+          loopKey: `${copyIndex}-${item.id}`,
+          domId: copyIndex === 1 ? item.id : undefined,
+        }))
+      ).flat(),
+    []
+  );
+
+  const getSegmentWidth = React.useCallback((el: HTMLDivElement) => {
+    const cards = el.querySelectorAll<HTMLElement>("article");
+    const baseCount = COLLABORATION_DATA.items.length;
+    if (cards.length < baseCount * LOOP_COPIES) return 0;
+
+    const firstOfMiddle = cards[baseCount];
+    const firstOfLast = cards[baseCount * 2];
+    if (!firstOfMiddle || !firstOfLast) return 0;
+
+    return firstOfLast.offsetLeft - firstOfMiddle.offsetLeft;
+  }, []);
+
+  const jumpWithoutSnap = React.useCallback(
+    (el: HTMLDivElement, targetLeft: number) => {
+      const prevSnap = el.style.scrollSnapType;
+      const prevBehavior = el.style.scrollBehavior;
+      el.style.scrollSnapType = "none";
+      el.style.scrollBehavior = "auto";
+      el.scrollLeft = targetLeft;
+      void el.offsetWidth;
+      el.style.scrollBehavior = prevBehavior;
+      el.style.scrollSnapType = prevSnap;
+    },
+    []
+  );
+
+  React.useLayoutEffect(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+
+    const segmentWidth = getSegmentWidth(el);
+    if (segmentWidth > 0) {
+      jumpWithoutSnap(el, segmentWidth);
+    }
+  }, [getSegmentWidth, jumpWithoutSnap, sliderRef]);
 
   const toggleExpanded = (id: string) => {
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleScroll = (direction: "left" | "right") => {
+    const el = sliderRef.current;
+    if (!el) return;
+
+    const segmentWidth = getSegmentWidth(el);
+    if (segmentWidth <= 0) return;
+
+    const firstCard = el.querySelector<HTMLElement>("article");
+    const gap = parseFloat(getComputedStyle(el).columnGap || "16") || 16;
+    const step = firstCard ? firstCard.offsetWidth + gap : el.clientWidth * 0.8;
+
+    const maxSafeLeft = segmentWidth * 2 - el.clientWidth - step;
+    const minSafeLeft = step;
+
+    if (direction === "right" && el.scrollLeft >= maxSafeLeft) {
+      jumpWithoutSnap(el, el.scrollLeft - segmentWidth);
+    } else if (direction === "left" && el.scrollLeft <= minSafeLeft) {
+      jumpWithoutSnap(el, el.scrollLeft + segmentWidth);
+    }
+
+    el.scrollBy({
+      left: direction === "right" ? step : -step,
+      behavior: "smooth",
+    });
   };
 
   return (
@@ -105,7 +181,7 @@ export function CollaborationSection() {
             <div className={MOBILE_ARROW_WRAPPER_CLASS_NAME}>
               <button
                 type="button"
-                onClick={() => scrollSlider("left")}
+                onClick={() => handleScroll("left")}
                 aria-label="Lihat kolaborasi sebelumnya"
                 className={MOBILE_ARROW_BUTTON_CLASS_NAME}
               >
@@ -114,7 +190,7 @@ export function CollaborationSection() {
 
               <button
                 type="button"
-                onClick={() => scrollSlider("right")}
+                onClick={() => handleScroll("right")}
                 aria-label="Lihat kolaborasi berikutnya"
                 className={MOBILE_ARROW_BUTTON_CLASS_NAME}
               >
@@ -125,7 +201,7 @@ export function CollaborationSection() {
             {/* Panah desktop kiri */}
             <button
               type="button"
-              onClick={() => scrollSlider("left")}
+              onClick={() => handleScroll("left")}
               aria-label="Lihat kolaborasi sebelumnya"
               className={`${DESKTOP_ARROW_CLASS_NAME} -left-4`}
             >
@@ -134,17 +210,17 @@ export function CollaborationSection() {
 
             <div
               ref={sliderRef}
-              className="w-full min-w-0 flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth pb-2 items-stretch"
+              className="w-full min-w-0 flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 items-stretch"
             >
-              {COLLABORATION_DATA.items.map((item) => {
+              {loopItems.map((item) => {
                 const photo = COLLABORATION_PHOTOS[item.id];
                 const isOpen = Boolean(expanded[item.id]);
 
                 return (
                   <article
-                    key={item.id}
-                    id={item.id}
-                    aria-labelledby={`${item.id}-title`}
+                    key={item.loopKey}
+                    id={item.domId}
+                    aria-labelledby={`${item.loopKey}-title`}
                     className="group scroll-mt-24 w-[85%] sm:w-[calc(50%-0.625rem)] shrink-0 snap-start min-w-0 flex flex-col bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-slate-300/90 shadow-none hover:shadow-[0_12px_32px_rgba(0,0,0,0.07)] transition-all duration-300"
                   >
                     {photo && (
@@ -161,7 +237,7 @@ export function CollaborationSection() {
 
                     <div className="p-4 sm:p-5 flex flex-col items-center text-center flex-1 min-w-0">
                       <h3
-                        id={`${item.id}-title`}
+                        id={`${item.loopKey}-title`}
                         className="text-sm sm:text-[15px] font-bold text-[#2C2C2C] font-['Poppins',sans-serif] leading-snug"
                       >
                         {item.title}
@@ -169,7 +245,7 @@ export function CollaborationSection() {
 
                       {/* Mobile: langsung terbuka; Desktop: toggle Selengkapnya/Tutup */}
                       <div
-                        id={`${item.id}-desc`}
+                        id={`${item.loopKey}-desc`}
                         className={`w-full grid sm:transition-[grid-template-rows] sm:duration-300 sm:ease-in-out ${
                           isOpen
                             ? "grid-rows-[1fr]"
@@ -187,7 +263,7 @@ export function CollaborationSection() {
                         type="button"
                         onClick={() => toggleExpanded(item.id)}
                         aria-expanded={isOpen}
-                        aria-controls={`${item.id}-desc`}
+                        aria-controls={`${item.loopKey}-desc`}
                         className="mt-2 hidden sm:inline-flex w-fit items-center justify-center gap-1 text-[11px] sm:text-xs font-semibold text-[#3C95C8] hover:text-[#25729D] font-['Poppins',sans-serif] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C95C8] rounded-sm"
                       >
                         <span>{isOpen ? "Tutup" : "Selengkapnya"}</span>
@@ -219,7 +295,7 @@ export function CollaborationSection() {
             {/* Panah desktop kanan */}
             <button
               type="button"
-              onClick={() => scrollSlider("right")}
+              onClick={() => handleScroll("right")}
               aria-label="Lihat kolaborasi berikutnya"
               className={`${DESKTOP_ARROW_CLASS_NAME} -right-4`}
             >
