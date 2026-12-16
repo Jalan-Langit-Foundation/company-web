@@ -29,16 +29,16 @@ const COLLABORATION_PHOTOS: Record<string, { src: string; alt: string }> = {
   },
 };
 
-// Mobile: 1 pasang panah putih-biru sejajar tengah foto (top-0 + aspect-video)
+// Mobile: 1 pasang panah outline biru sejajar tengah foto (top-0 + aspect-video)
 const MOBILE_ARROW_WRAPPER_CLASS_NAME =
   "sm:hidden pointer-events-none absolute top-0 left-0 right-0 aspect-video z-10 flex items-center justify-between px-2";
 
 const MOBILE_ARROW_BUTTON_CLASS_NAME =
-  "pointer-events-auto flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-[#3C95C8] shadow-md transition-colors hover:bg-[#EAF5FB] active:bg-[#d5ecf8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C95C8]";
+  "pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#3C95C8] border-2 border-[#3C95C8] shadow-xs transition-colors hover:bg-[#EAF5FB] active:bg-[#d5ecf8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C95C8]";
 
-// Tablet & desktop: 1 pasang panah biru-putih di luar area slider
+// Tablet & desktop: tombol outline bulat konsisten dengan tombol navigasi ber-border biru
 const DESKTOP_ARROW_CLASS_NAME =
-  "hidden sm:flex absolute top-1/2 -translate-y-1/2 z-10 h-10 w-10 items-center justify-center rounded-full bg-[#3C95C8] text-white border border-[#3C95C8] shadow-md transition-all hover:bg-[#2F7EAE] hover:border-[#2F7EAE] active:bg-[#256B94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C95C8] focus-visible:ring-offset-2";
+  "hidden sm:flex absolute top-1/2 -translate-y-1/2 z-10 h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-white text-[#3C95C8] border-2 border-[#3C95C8] shadow-xs transition-all hover:bg-[#EAF5FB] active:bg-[#d5ecf8] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3C95C8] focus-visible:ring-offset-2";
 
 const LOOP_COPIES = 3;
 
@@ -203,7 +203,7 @@ export function CollaborationSection() {
               type="button"
               onClick={() => handleScroll("left")}
               aria-label="Lihat kolaborasi sebelumnya"
-              className={`${DESKTOP_ARROW_CLASS_NAME} -left-4`}
+              className={`${DESKTOP_ARROW_CLASS_NAME} -left-5`}
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -297,7 +297,7 @@ export function CollaborationSection() {
               type="button"
               onClick={() => handleScroll("right")}
               aria-label="Lihat kolaborasi berikutnya"
-              className={`${DESKTOP_ARROW_CLASS_NAME} -right-4`}
+              className={`${DESKTOP_ARROW_CLASS_NAME} -right-5`}
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
