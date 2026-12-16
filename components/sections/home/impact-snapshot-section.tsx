@@ -44,7 +44,7 @@ function CounterCard({ stat, isVisible }: { stat: ImpactStat; isVisible: boolean
       : currentValue.toLocaleString("id-ID");
 
   return (
-    <div className="flex flex-col items-center justify-center text-center px-2 sm:px-4 lg:px-6 group overflow-hidden">
+    <div className="flex flex-col items-center justify-center text-center px-2 sm:px-4 lg:px-6 group">
       <div className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#3C95C8] font-['Poppins',sans-serif] tracking-tight drop-shadow-xs transition-transform duration-300 group-hover:scale-105 tabular-nums">
         {stat.prefix || ""}
         {formattedNumber}
@@ -60,7 +60,7 @@ function CounterCard({ stat, isVisible }: { stat: ImpactStat; isVisible: boolean
 interface ImpactSnapshotSectionProps {
   /**
    * "section" (default): strip penuh dengan latar bergradasi, dipakai di homepage.
-   * "embedded": kartu putih bersudut bulat di dalam lebar konten, untuk disisipkan di dalam section lain.
+   * "embedded": tampilan tanpa kotak untuk disisipkan di dalam section lain.
    */
   variant?: "section" | "embedded";
 }
@@ -80,7 +80,7 @@ export function ImpactSnapshotSection({
           observer.disconnect(); // Jalankan animasi sekali saat terlihat
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.1 }
     );
 
     if (sectionRef.current) {
@@ -102,6 +102,40 @@ export function ImpactSnapshotSection({
     </div>
   );
 
+  const marqueeTrack = (
+    <div className="animate-marquee flex items-center">
+      {/* Looping Loop 1 */}
+      <div className="flex items-center flex-shrink-0">
+        {IMPACT_STATS.map((stat, index) => (
+          <div
+            key={`loop1-${stat.id || index}`}
+            className={cn(
+              "flex-shrink-0 flex items-center justify-center border-r border-slate-200/70",
+              isEmbedded ? "px-5 lg:px-6" : "w-[240px] sm:w-[280px] px-4"
+            )}
+          >
+            <CounterCard stat={stat} isVisible={isVisible} />
+          </div>
+        ))}
+      </div>
+
+      {/* Looping Loop 2 (Duplikasi untuk Seamless Infinite Loop) */}
+      <div className="flex items-center flex-shrink-0">
+        {IMPACT_STATS.map((stat, index) => (
+          <div
+            key={`loop2-${stat.id || index}`}
+            className={cn(
+              "flex-shrink-0 flex items-center justify-center border-r border-slate-200/70",
+              isEmbedded ? "px-5 lg:px-6" : "w-[240px] sm:w-[280px] px-4"
+            )}
+          >
+            <CounterCard stat={stat} isVisible={isVisible} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <section
       ref={sectionRef}
@@ -110,14 +144,14 @@ export function ImpactSnapshotSection({
       className={cn(
         "relative w-full overflow-hidden",
         isEmbedded
-          ? "rounded-3xl border border-slate-200 bg-white py-6 sm:py-8 shadow-[0_8px_24px_rgba(0,0,0,0.04)]"
+          ? "bg-transparent py-2"
           : "py-8 sm:py-10 lg:py-14 bg-[linear-gradient(110deg,#F6FAFD_0%,#FFFFFF_30%,#EDF7FD_50%,#FFFFFF_70%,#F6FAFD_100%)] animate-gradient-flow border-y border-slate-100 shadow-[0_2px_12px_rgba(60,149,200,0.03)]"
       )}
     >
-      {/* Tampilan Desktop: 4 Kolom Pas 1 Baris */}
+      {/* Tampilan Desktop */}
       <div className="hidden lg:block">
         {isEmbedded ? (
-          <div className="relative z-10 px-4">{desktopGrid}</div>
+          <div className="w-full overflow-hidden relative z-10">{marqueeTrack}</div>
         ) : (
           <Container size="xl" className="relative z-10">
             {desktopGrid}
@@ -127,31 +161,7 @@ export function ImpactSnapshotSection({
 
       {/* Tampilan Mobile & Tablet: 1 Baris Penuh dengan Animasi Looping Kanan ke Kiri */}
       <div className="block lg:hidden w-full overflow-hidden relative z-10">
-        <div className="animate-marquee flex items-center">
-          {/* Looping Loop 1 */}
-          <div className="flex items-center flex-shrink-0">
-            {IMPACT_STATS.map((stat, index) => (
-              <div
-                key={`loop1-${stat.id || index}`}
-                className="w-[240px] sm:w-[280px] px-4 flex-shrink-0 flex items-center justify-center border-r border-slate-200/70"
-              >
-                <CounterCard stat={stat} isVisible={isVisible} />
-              </div>
-            ))}
-          </div>
-
-          {/* Looping Loop 2 (Duplikasi untuk Seamless Infinite Loop) */}
-          <div className="flex items-center flex-shrink-0">
-            {IMPACT_STATS.map((stat, index) => (
-              <div
-                key={`loop2-${stat.id || index}`}
-                className="w-[240px] sm:w-[280px] px-4 flex-shrink-0 flex items-center justify-center border-r border-slate-200/70"
-              >
-                <CounterCard stat={stat} isVisible={isVisible} />
-              </div>
-            ))}
-          </div>
-        </div>
+        {marqueeTrack}
       </div>
     </section>
   );
