@@ -1,34 +1,13 @@
-"use client";
-
 import * as React from "react";
 import Image from "next/image";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
-import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/ui/section-header";
 import { PROGRAMS_SECTION_DATA } from "@/content/homepage";
+import { getProgramDetailBySlug } from "@/content/program-details";
 
 export function ProgramsSection() {
-  const [isExpanded, setIsExpanded] = React.useState(false);
-  const [isCollapsing, setIsCollapsing] = React.useState(false);
-
-  const handleExpand = () => {
-    setIsExpanded(true);
-  };
-
-  const handleCollapse = () => {
-    setIsCollapsing(true);
-    // Smooth scroll back to top of section after collapse
-    const sectionElement = document.getElementById("program");
-    if (sectionElement) {
-      sectionElement.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    setTimeout(() => {
-      setIsExpanded(false);
-      setIsCollapsing(false);
-    }, 300);
-  };
-
   return (
     <section
       id="program"
@@ -48,47 +27,14 @@ export function ProgramsSection() {
           className="mb-8 sm:mb-12"
         />
 
-        {/* =========================================================
-            2. RESPONSIVE PROGRAM CARDS GRID
-               - Mobile: 1 Card per row (Matching Video Section)
-               - Tablet (sm/md): 2 Cards per row
-               - Desktop (lg): 3 Cards per row
-               - Default: 1 row on all devices (1 on mobile, 2 on tablet, 3 on desktop)
-            ========================================================= */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
-          {PROGRAMS_SECTION_DATA.programs.map((program, index) => {
-            // Logika responsif penentuan kartu awal:
-            // Mobile (<640px): hanya kartu pertama (index 0)
-            // Tablet (640px-1024px): 2 kartu pertama (index 0 & 1)
-            // Desktop (≥1024px): 3 kartu pertama (index 0, 1 & 2)
-            const isInitialMobile = index === 0;
-            const isInitialTablet = index < 2;
-            const isInitialDesktop = index < 3;
+        {/* 2. RESPONSIVE PROGRAM CARDS GRID */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 items-stretch">
+          {PROGRAMS_SECTION_DATA.programs.map((program) => {
+            const hasDetailPage = Boolean(getProgramDetailBySlug(program.slug));
+            const detailHref = `/program/${program.slug}`;
 
-            // Kelas CSS untuk kartu tambahan saat mode collapse vs expand
-            let visibilityClass = "";
-            if (isExpanded) {
-              visibilityClass = isCollapsing
-                ? "flex animate-out fade-out slide-out-to-top-4 duration-300 fill-mode-forwards"
-                : "flex animate-in fade-in slide-in-from-top-4 duration-500 fill-mode-forwards";
-            } else {
-              // Jika belum expanded: tampilkan hanya 1 baris pertama sesuai device
-              if (isInitialMobile) {
-                visibilityClass = "flex";
-              } else if (isInitialTablet) {
-                visibilityClass = "hidden sm:flex";
-              } else if (isInitialDesktop) {
-                visibilityClass = "hidden lg:flex";
-              } else {
-                visibilityClass = "hidden";
-              }
-            }
-
-            return (
-              <div
-                key={program.id}
-                className={`${visibilityClass} group flex-col h-full bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-slate-300/90 shadow-none hover:shadow-[0_12px_32px_rgba(0,0,0,0.07)] transition-all duration-300 hover:-translate-y-1`}
-              >
+            const cardBody = (
+              <>
                 {/* 16:9 Aspect Ratio Thumbnail Image */}
                 <div className="relative w-full aspect-video overflow-hidden bg-slate-900 shrink-0">
                   <Image
@@ -109,7 +55,7 @@ export function ProgramsSection() {
                 {/* Card Content */}
                 <div className="p-5 flex flex-col flex-1 bg-white">
                   <div className="space-y-2 flex-1 pb-4">
-                    <h3 className="text-base font-bold text-[#2C2C2C] font-['Poppins',sans-serif] leading-snug">
+                    <h3 className="text-base font-bold text-[#2C2C2C] group-hover:text-[#3C95C8] font-['Poppins',sans-serif] leading-snug transition-colors">
                       {program.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-[#555555] font-['Lato',sans-serif] leading-relaxed">
@@ -117,43 +63,41 @@ export function ProgramsSection() {
                     </p>
                   </div>
 
-                  {/* Hashtag Selalu Terletak Tepat di Paling Bawah */}
-                  <div className="mt-auto pt-3 border-t border-slate-100 flex items-center text-xs text-[#3C95C8] font-semibold font-['Poppins',sans-serif]">
+                  {/* Hashtag & Link Detail di Bagian Bawah */}
+                  <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-[#3C95C8] font-semibold font-['Poppins',sans-serif]">
                     <span>{program.hashtag}</span>
+                    {hasDetailPage && (
+                      <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                        Detail
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </span>
+                    )}
                   </div>
                 </div>
+              </>
+            );
+
+            if (hasDetailPage) {
+              return (
+                <Link
+                  key={program.id}
+                  href={detailHref}
+                  className="group flex flex-col h-full bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#3C95C8]/50 shadow-none hover:shadow-[0_12px_32px_rgba(0,0,0,0.07)] transition-all duration-300 hover:-translate-y-1"
+                >
+                  {cardBody}
+                </Link>
+              );
+            }
+
+            return (
+              <div
+                key={program.id}
+                className="group flex flex-col h-full bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-slate-300/90 shadow-none hover:shadow-[0_12px_32px_rgba(0,0,0,0.07)] transition-all duration-300 hover:-translate-y-1"
+              >
+                {cardBody}
               </div>
             );
           })}
-        </div>
-
-        {/* =========================================================
-            3. ACTION BUTTONS:
-               - Default: "Lihat Lebih Banyak"
-               - Expanded: "Lihat Lebih Sedikit" & "Lihat Selengkapnya" (/programs)
-            ========================================================= */}
-        <div className="pt-5 sm:pt-6 flex flex-wrap items-center justify-center gap-3">
-          {isExpanded ? (
-            <Button
-              variant="outline"
-              size="md"
-              onClick={handleCollapse}
-              rightIcon={<ChevronUp className="w-4 h-4" />}
-              className="font-bold border-[#3C95C8] text-[#3C95C8] hover:bg-[#EAF5FB] px-6"
-            >
-              Lihat Lebih Sedikit
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              size="md"
-              onClick={handleExpand}
-              rightIcon={<ChevronDown className="w-4 h-4" />}
-              className="font-bold border-[#3C95C8] text-[#3C95C8] hover:bg-[#EAF5FB] px-6"
-            >
-              Lihat Lebih Banyak
-            </Button>
-          )}
         </div>
       </Container>
     </section>
