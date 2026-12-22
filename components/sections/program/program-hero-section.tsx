@@ -1,18 +1,66 @@
+"use client";
+
 import * as React from "react";
 import Image from "next/image";
 import { ArrowLeft, Handshake, Heart } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
+import { useAutoPlay } from "@/hooks";
+import { cn } from "@/lib/utils";
 import type { ProgramDetailContent } from "@/content/program-details";
 
 interface ProgramHeroSectionProps {
   program: ProgramDetailContent;
 }
 
+interface HeroSlide {
+  src: string;
+  alt: string;
+}
+
 export function ProgramHeroSection({ program }: ProgramHeroSectionProps) {
   const words = program.hero.headline.trim().split(" ");
   const highlight = words.slice(-2).join(" ");
   const prefix = words.slice(0, -2).join(" ");
+
+  // Ambil daftar gambar dari Fokus Program (fallback ke hero.image jika kosong)
+  const slides: HeroSlide[] = React.useMemo(() => {
+    const focusSlides = program.focus.items
+      .filter((item): item is typeof item & { image: string } =>
+        Boolean(item.image)
+      )
+      .map((item) => ({
+        src: item.image,
+        alt: `${item.title} — ${program.name} Jalan Langit Foundation`,
+      }));
+
+    if (focusSlides.length > 0) {
+      return focusSlides;
+    }
+
+    return [
+      {
+        src: program.hero.image,
+        alt: program.hero.imageAlt,
+      },
+    ];
+  }, [program]);
+
+  const { currentIndex: currentSlideIndex } = useAutoPlay({
+    totalItems: slides.length,
+    intervalMs: 3000,
+  });
+
+  // Simpan index sebelumnya agar tetap tampil di layer bawah selama crossfade (anti-kedip)
+  const [prevSlideIndex, setPrevSlideIndex] = React.useState(0);
+  const lastIndexRef = React.useRef(0);
+
+  React.useEffect(() => {
+    if (lastIndexRef.current !== currentSlideIndex) {
+      setPrevSlideIndex(lastIndexRef.current);
+      lastIndexRef.current = currentSlideIndex;
+    }
+  }, [currentSlideIndex]);
 
   return (
     <section
@@ -90,19 +138,37 @@ export function ProgramHeroSection({ program }: ProgramHeroSectionProps) {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/80 shadow-sm">
-              <Image
-                src={program.hero.image}
-                alt={program.hero.imageAlt}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-              <span className="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-md bg-[#3C95C8] text-white text-xs font-semibold font-['Poppins',sans-serif] shadow-xs">
-                {program.name}
-              </span>
+            <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-white border border-slate-200/80 shadow-sm">
+              {/* Slideshow: Crossfade mulus tanpa kedip, durasi 3 detik */}
+              {slides.map((slide, index) => {
+                const isActive = index === currentSlideIndex;
+                const isPrev =
+                  index === prevSlideIndex && prevSlideIndex !== currentSlideIndex;
+
+                return (
+                  <div
+                    key={`${slide.src}-${index}`}
+                    aria-hidden={!isActive}
+                    className={cn(
+                      "absolute inset-0",
+                      isActive
+                        ? "opacity-100 z-10 transition-opacity duration-700 ease-in-out"
+                        : isPrev
+                          ? "opacity-100 z-0"
+                          : "opacity-0 -z-10 pointer-events-none"
+                    )}
+                  >
+                    <Image
+                      src={slide.src}
+                      alt={slide.alt}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover object-center"
+                    />
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
