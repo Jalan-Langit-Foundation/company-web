@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/ui/section-header";
+import { Reveal } from "@/components/ui/reveal";
 import type { ProgramDetailContent } from "@/content/program-details";
 import type { NewsItem } from "@/lib/domain/news";
 
@@ -46,28 +47,30 @@ export function ProgramNewsSection({
       className="w-full bg-[#FAFCFE] py-10 sm:py-14 border-b border-slate-200/80"
     >
       <Container size="xl">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
-          <SectionHeader
-            eyebrow={program.news.eyebrow}
-            headline={{
-              prefix: "Kabar Terbaru",
-              highlight: program.name,
-            }}
-          />
+        <Reveal direction="up" delay={0}>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+            <SectionHeader
+              eyebrow={program.news.eyebrow}
+              headline={{
+                prefix: "Kabar Terbaru",
+                highlight: program.name,
+              }}
+            />
 
-          <Button
-            variant="outline"
-            size="md"
-            href={program.news.viewAllUrl}
-            rightIcon={<ArrowRight className="w-4 h-4" />}
-            className="self-start sm:self-auto shrink-0"
-          >
-            {program.news.viewAllLabel}
-          </Button>
-        </div>
+            <Button
+              variant="outline"
+              size="md"
+              href={program.news.viewAllUrl}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+              className="self-start sm:self-auto shrink-0"
+            >
+              {program.news.viewAllLabel}
+            </Button>
+          </div>
+        </Reveal>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {articles.map((article) => {
+          {articles.map((article, idx) => {
             const isFallback = article.id.startsWith("program-news-");
             const cardInner = (
               <>
@@ -80,8 +83,8 @@ export function ProgramNewsSection({
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
-                <div className="space-y-1 text-left">
-                  <span className="text-xs font-semibold text-[#3C95C8] font-['Poppins',sans-serif]">
+                <div className="space-y-1.5 text-left">
+                  <span className="block text-xs font-semibold text-[#3C95C8] font-['Poppins',sans-serif]">
                     {article.category}
                   </span>
                   <h3 className="text-base font-bold text-[#2C2C2C] group-hover:text-[#3C95C8] font-['Poppins',sans-serif] leading-snug line-clamp-2 transition-colors">
@@ -90,26 +93,32 @@ export function ProgramNewsSection({
                   <p className="text-xs text-[#777777] font-['Lato',sans-serif]">
                     {article.date} | {article.location}
                   </p>
+                  {article.excerpt && (
+                    <p className="pt-0.5 text-xs sm:text-sm text-[#555555] font-['Lato',sans-serif] leading-relaxed line-clamp-2">
+                      {article.excerpt}
+                    </p>
+                  )}
                 </div>
               </>
             );
 
             if (isFallback) {
               return (
-                <div key={article.id} className="group flex flex-col gap-2.5">
-                  {cardInner}
-                </div>
+                <Reveal key={article.id} direction="up" delay={idx * 140}>
+                  <div className="group flex flex-col gap-3">{cardInner}</div>
+                </Reveal>
               );
             }
 
             return (
-              <Link
-                key={article.id}
-                href={`/news/${article.id}`}
-                className="group flex flex-col gap-2.5"
-              >
-                {cardInner}
-              </Link>
+              <Reveal key={article.id} direction="up" delay={idx * 140}>
+                <Link
+                  href={`/news/${article.id}`}
+                  className="group flex flex-col gap-3"
+                >
+                  {cardInner}
+                </Link>
+              </Reveal>
             );
           })}
         </div>
