@@ -27,7 +27,13 @@ export function ProgramsSection() {
           className="mb-8 sm:mb-12"
         />
 
-        {/* 2. RESPONSIVE PROGRAM CARDS GRID */}
+        {/* =========================================================
+            2. RESPONSIVE PROGRAM CARDS GRID (semua program tampil)
+               - Mobile (< 640px): 1 kartu per baris
+               - Tablet (640px - 1023px): 2 kartu per baris
+               - Desktop (>= 1024px): 3 kartu per baris
+               Tinggi kartu seragam dalam satu baris (items-stretch).
+            ========================================================= */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 items-stretch">
           {PROGRAMS_SECTION_DATA.programs.map((program) => {
             const hasDetailPage = Boolean(getProgramDetailBySlug(program.slug));

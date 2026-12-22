@@ -1,30 +1,22 @@
+import type { Metadata } from "next";
 import {
   HeroSection,
   ImpactSnapshotSection,
   AboutTeaserSection,
   VisionMissionSection,
   LangitValuesSection,
-  ProgramsSection,
-  FeaturedVideosSection,
-  ImpactStorySection,
-  CollaborationSection,
   LatestNewsSection,
   FinalCtaSection,
 } from "@/components/sections/home";
 import { Reveal } from "@/components/ui/reveal";
-import {
-  getImpactStories,
-  getImpactStoryPhotos,
-} from "@/lib/services/impact-story.service";
-import { getFeaturedVideos } from "@/lib/services/featured-video.service";
+import { SITE_CONFIG } from "@/lib/data";
 
-export default async function Home() {
-  const [impactStories, impactStoryPhotos, featuredVideos] = await Promise.all([
-    getImpactStories(),
-    getImpactStoryPhotos(),
-    getFeaturedVideos(),
-  ]);
+export const metadata: Metadata = {
+  // "absolute": template di layout tidak berlaku untuk halaman di segmen yang sama dengan layout root
+  title: { absolute: `Tentang Kami | ${SITE_CONFIG.name}` },
+};
 
+export default function Home() {
   return (
     <main className="flex-1 w-full flex flex-col">
       {/* Section 1 — Hero */}
@@ -44,32 +36,12 @@ export default async function Home() {
       <VisionMissionSection />
       <LangitValuesSection />
 
-      {/* Section 4 — Program JLF */}
-      <Reveal>
-        <ProgramsSection />
-      </Reveal>
-
-      {/* Section 5 — Video Pilihan (Showcase YouTube JLF) */}
-      <Reveal>
-        <FeaturedVideosSection videos={featuredVideos} />
-      </Reveal>
-
-      {/* Section 6 — Impact Story */}
-      <Reveal>
-        <ImpactStorySection stories={impactStories} photos={impactStoryPhotos} />
-      </Reveal>
-
-      {/* Section 7 — Kolaborasi */}
-      <Reveal>
-        <CollaborationSection />
-      </Reveal>
-
-      {/* Section 8 — Update JLF */}
+      {/* Section 4 — Update JLF */}
       <Reveal>
         <LatestNewsSection />
       </Reveal>
 
-      {/* Section 9 — Final CTA */}
+      {/* Section 5 — Final CTA */}
       <Reveal>
         <FinalCtaSection />
       </Reveal>
