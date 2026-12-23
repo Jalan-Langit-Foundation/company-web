@@ -122,7 +122,7 @@ export function ProgramImpactSection({ program }: ProgramImpactSectionProps) {
                     alt={impactStory.imageAlt}
                     fill
                     sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="object-cover"
+                    className="object-cover object-[50%_40%]"
                   />
                 </div>
               </Reveal>

@@ -130,7 +130,8 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetailContent> = {
       description:
         "Program berbagi pangan dan nutrisi bagi santri, yatim, dan dhuafa untuk mendukung kebutuhan sehari-hari, pendidikan, dan tumbuh kembang mereka.",
       image: "/images/programs/langit-box/langit-box-01.webp",
-      imageAlt: "Penyaluran program pangan dan nutrisi Langit Box Jalan Langit Foundation",
+      imageAlt:
+        "Penyaluran program pangan dan nutrisi Langit Box Jalan Langit Foundation",
       primaryCtaLabel: "Dukung Langit Box",
       primaryCtaUrl: "https://www.amalsholeh.com/langitboxkekasihallah?ref=B4vRj",
       secondaryCtaLabel: "Berkolaborasi",
@@ -202,8 +203,9 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetailContent> = {
         "Madinatul Husaini",
         "Maqdis",
       ],
-      image: "/images/programs/langit-box/langit-box-03.webp",
-      imageAlt: "Manfaat Langit Box di pondok pesantren mitra Jalan Langit Foundation",
+      image: "/images/programs/langit-box/langit-box-05.webp",
+      imageAlt:
+        "Manfaat Langit Box di Pondok Pesantren Madinatul Husaini",
     },
     news: {
       eyebrow: "KABAR LANGIT BOX",
