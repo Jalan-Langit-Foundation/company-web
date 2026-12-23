@@ -75,16 +75,29 @@ export function ProgramHeroSection({ program }: ProgramHeroSectionProps) {
         <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           <div className="lg:col-span-6 space-y-4">
             <Reveal direction="up" delay={0}>
-              <div className="relative flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6 xl:block">
-                <Link
-                  href="/program"
-                  aria-label="Kembali ke Semua Program"
-                  className="inline-flex items-center justify-center w-10 h-10 rounded-full border-[1.5px] border-[#3C95C8] text-[#3C95C8] bg-white/80 hover:bg-[#EAF5FB] transition-colors shrink-0 xl:absolute xl:-left-20 xl:top-1"
-                >
-                  <ChevronLeft className="w-5 h-5 stroke-[2.25]" />
-                </Link>
+              <div className="relative">
+                <div className="relative flex items-center gap-3 xl:block">
+                  <Link
+                    href="/program"
+                    aria-label="Kembali ke Semua Program"
+                    className="hidden xl:inline-flex items-center justify-center w-10 h-10 rounded-full border-[1.5px] border-[#3C95C8] text-[#3C95C8] bg-white/80 hover:bg-[#EAF5FB] transition-colors shrink-0 z-10 xl:absolute xl:-left-16 xl:top-1/2 xl:-translate-y-1/2"
+                  >
+                    <ChevronLeft className="w-5 h-5 stroke-[2.25]" />
+                  </Link>
 
-                <h1 className="text-2xl sm:text-3xl lg:text-[38px] font-extrabold text-[#2C2C2C] font-['Poppins',sans-serif] leading-tight tracking-tight">
+                  <div className="relative h-16 sm:h-20 w-60 sm:w-80 overflow-visible -ml-3 sm:-ml-5">
+                    <Image
+                      src="/images/programs/langit-box/logo-lb-utama.webp"
+                      alt={`Logo ${program.name}`}
+                      fill
+                      sizes="(max-width: 640px) 240px, 320px"
+                      className="object-contain object-left scale-[2.2] origin-left pointer-events-none"
+                      priority
+                    />
+                  </div>
+                </div>
+
+                <h1 className="relative z-10 -mt-4 sm:-mt-5 text-2xl sm:text-3xl lg:text-[38px] font-extrabold text-[#2C2C2C] font-['Poppins',sans-serif] leading-tight tracking-tight">
                   {prefix} <span className="text-[#3C95C8]">{highlight}</span>
                 </h1>
               </div>

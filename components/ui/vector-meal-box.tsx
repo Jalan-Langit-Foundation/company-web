@@ -104,34 +104,18 @@ function CateringBoxLid({ p, sw, showBrand }: { p: number; sw: number; showBrand
       <polygon points={pts(bR, bF, fL, fR)} fill={p > 0.15 ? "#F8FAFC" : "#FFF"} strokeWidth={sw} />
 
       {showBrand && lidOpacity > 0.02 && (
-        <g opacity={lidOpacity} transform={`translate(${bR[0]}, ${bR[1]}) rotate(30) skewX(-30) scale(1, 0.866)`}>
-          <image href="/images/brand/logo-bulat-biru.png" x="49" y="20" width="32" height="32" />
-          <text
-            x="65"
-            y="67"
-            textAnchor="middle"
-            stroke="none"
-            fontFamily="system-ui, -apple-system, sans-serif"
-            fontSize="13.5"
-            fontWeight="900"
-            fill={BLUE}
-            letterSpacing="0.8"
-          >
-            LANGIT BOX
-          </text>
-          <text
-            x="65"
-            y="79"
-            textAnchor="middle"
-            stroke="none"
-            fontFamily="system-ui, -apple-system, sans-serif"
-            fontSize="6.8"
-            fontWeight="700"
-            fill="#64748B"
-            letterSpacing="1"
-          >
-            PANGAN &amp; NUTRISI
-          </text>
+        <g
+          opacity={lidOpacity}
+          transform={`translate(${bR[0]}, ${bR[1]}) rotate(30) skewX(-30) scale(1, 0.866)`}
+        >
+          <image
+            href="/images/programs/langit-box/logo-lb-utama.webp"
+            x="4"
+            y="14"
+            width="130"
+            height="110"
+            preserveAspectRatio="xMidYMid meet"
+          />
         </g>
       )}
 

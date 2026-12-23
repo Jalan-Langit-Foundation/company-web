@@ -58,7 +58,18 @@ export function ProgramCtaSection({ program }: ProgramCtaSectionProps) {
         <Container size="lg" className="relative z-10">
           <Reveal direction="up" delay={0}>
             <div className="max-w-2xl mx-auto text-center flex flex-col items-center">
-              <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-extrabold text-[#2C2C2C] font-['Poppins',sans-serif] tracking-tight leading-tight">
+              <div className="relative mx-auto h-16 sm:h-20 w-60 sm:w-80 overflow-visible -mb-2 sm:-mb-3">
+                <Image
+                  src="/images/programs/langit-box/logo-lb-utama.webp"
+                  alt={`Logo ${program.name}`}
+                  fill
+                  sizes="(max-width: 640px) 240px, 320px"
+                  className="object-contain object-center scale-[2.2] pointer-events-none"
+                  priority
+                />
+              </div>
+
+              <h2 className="relative z-10 text-2xl sm:text-3xl lg:text-[36px] font-extrabold text-[#2C2C2C] font-['Poppins',sans-serif] tracking-tight leading-tight">
                 {prefix} <span className="text-[#3C95C8]">{highlight}</span>
               </h2>
 
