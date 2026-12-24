@@ -8,6 +8,7 @@ import {
   LatestNewsSection,
   FinalCtaSection,
 } from "@/components/sections/home";
+import { AboutProgramsSection } from "@/components/sections/home/about-programs-section";
 import { Reveal } from "@/components/ui/reveal";
 import { SITE_CONFIG } from "@/lib/data";
 
@@ -35,6 +36,11 @@ export default function Home() {
       {/* Section 3a & 3b — Visi Misi & Nilai Inti L.A.N.G.I.T (Muncul saat Baca Selengkapnya diklik) */}
       <VisionMissionSection />
       <LangitValuesSection />
+
+      {/* Section 3c — Program Kami */}
+      <Reveal>
+        <AboutProgramsSection />
+      </Reveal>
 
       {/* Section 4 — Update JLF */}
       <Reveal>
