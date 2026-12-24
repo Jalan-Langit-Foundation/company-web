@@ -23,14 +23,51 @@ const VideoModal = dynamic(
 
 interface FeaturedVideosSectionProps {
   videos?: FeaturedVideo[];
+  /** Konten opsional yang disisipkan di sebelah kanan header section. */
+  afterHeader?: React.ReactNode;
 }
 
 export function FeaturedVideosSection({
   videos = FEATURED_VIDEOS_DATA.videos,
+  afterHeader,
 }: FeaturedVideosSectionProps) {
   const displayVideos = videos && videos.length > 0 ? videos : FEATURED_VIDEOS_DATA.videos;
   const [activeModalVideo, setActiveModalVideo] = React.useState<FeaturedVideo | null>(null);
   const { scrollRef: sliderRef, scroll: scrollSlider } = useHorizontalScroll();
+  const statsWrapRef = React.useRef<HTMLDivElement | null>(null);
+  const [statsVisible, setStatsVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!afterHeader) return;
+    const node = statsWrapRef.current;
+    if (!node) return;
+
+    const triggerReveal = () => setStatsVisible(true);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          triggerReveal();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    observer.observe(node);
+
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      triggerReveal();
+      observer.disconnect();
+    }
+
+    window.addEventListener("scroll", triggerReveal, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", triggerReveal);
+    };
+  }, [afterHeader]);
 
   if (displayVideos.length === 0) return null;
 
@@ -38,16 +75,45 @@ export function FeaturedVideosSection({
     <section
       id="video-pilihan"
       aria-label="Dokumentasi Video Jalan Langit Foundation"
-      className="w-full bg-white py-12 sm:py-20 lg:py-24 border-b border-slate-200/80 relative overflow-hidden transition-colors scroll-mt-16"
+      className="w-full bg-white py-12 sm:py-20 lg:py-24 border-b border-slate-200/80 relative overflow-x-clip transition-colors scroll-mt-16"
     >
       <Container size="xl" className="relative z-10">
-        {/* 1. SECTION HEADER */}
-        <SectionHeader
-          headline={FEATURED_VIDEOS_DATA.headline}
-          description={FEATURED_VIDEOS_DATA.supportingCopy}
-          multiline
-          className="mb-8 sm:mb-12"
-        />
+        {/* 1. SECTION HEADER + GARIS PEMBATAS TEBAL + STATISTIK KELUAR DARI PEMBATAS */}
+        {afterHeader ? (
+          <div className="mb-8 sm:mb-12 flex flex-col lg:flex-row lg:items-stretch gap-6 lg:gap-8">
+            <div className="lg:w-[34%] shrink-0 min-w-0">
+              <SectionHeader
+                headline={FEATURED_VIDEOS_DATA.headline}
+                description={FEATURED_VIDEOS_DATA.supportingCopy}
+                multiline
+              />
+            </div>
+
+            <div ref={statsWrapRef} className="relative flex-1 min-w-0 lg:pl-8 flex items-center">
+              <span
+                aria-hidden="true"
+                className="hidden lg:block absolute left-0 inset-y-0 w-[3px] rounded-full bg-[#3C95C8]/30 z-20"
+              />
+              <div
+                style={{
+                  transform: statsVisible ? "translate3d(0, 0, 0)" : "translate3d(-36px, 0, 0)",
+                  opacity: statsVisible ? 1 : 0,
+                  transition: "transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 600ms ease-out",
+                }}
+                className="w-full min-w-0 will-change-transform"
+              >
+                {afterHeader}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <SectionHeader
+            headline={FEATURED_VIDEOS_DATA.headline}
+            description={FEATURED_VIDEOS_DATA.supportingCopy}
+            multiline
+            className="mb-8 sm:mb-12"
+          />
+        )}
 
         {/* =========================================================
             2. VIDEO SLIDER: EXACT 3 CARDS ON DESKTOP, 2 ON TABLET, 1 ON MOBILE
