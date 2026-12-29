@@ -42,13 +42,17 @@ export function ProgramsSection() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 items-stretch">
           {PROGRAMS_SECTION_DATA.programs.map((program) => {
             const hasDetailPage = Boolean(getProgramDetailBySlug(program.slug));
+            const lowerSlug = program.slug.toLowerCase();
             const externalHref =
-              EXTERNAL_PROGRAM_LINKS[program.slug.toLowerCase()] ||
-              (program.slug.toLowerCase().includes("qurma")
+              EXTERNAL_PROGRAM_LINKS[lowerSlug] ||
+              (lowerSlug.includes("qurma")
                 ? EXTERNAL_PROGRAM_LINKS.qurma
-                : undefined);
+                : lowerSlug.includes("brb")
+                  ? EXTERNAL_PROGRAM_LINKS.brb
+                  : undefined);
             const hasActionLink = hasDetailPage || Boolean(externalHref);
             const detailHref = `/program/${program.slug}`;
+            const isLogoCard = lowerSlug === "brb" || lowerSlug.includes("brb");
 
             const cardBody = (
               <>
@@ -59,9 +63,15 @@ export function ProgramsSection() {
                     alt={program.title}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    className={
+                      isLogoCard
+                        ? "object-contain p-2 scale-125 bg-white transition-transform duration-500 group-hover:scale-[1.3]"
+                        : "object-cover transition-transform duration-500 group-hover:scale-105"
+                    }
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60" />
+                  {!isLogoCard && (
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60" />
+                  )}
 
                   {/* Kategori Badge di Sudut Kiri Atas */}
                   <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-md bg-[#3C95C8] text-white text-[11px] font-semibold font-['Poppins',sans-serif] shadow-xs z-[2]">

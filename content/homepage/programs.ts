@@ -158,5 +158,19 @@ export const PROGRAMS_SECTION_DATA: {
       image: "/images/programs/ramadhan/ramadhan-03.webp",
       donationUrl: "https://donasi.jalanlangit.org/campaign/ramadhan-bahagia",
     },
+    {
+      id: "prog-brb",
+      slug: "brb",
+      title: "BRB - Bukan Receh Biasa",
+      category: "Donasi Rutin",
+      categoryKey: "sosial",
+      badge: "Rutin & Komunitas",
+      description:
+        "Gerakan berbagi rutin dengan nominal kecil yang membuktikan bahwa kebaikan tidak harus menunggu banyak. Bersama dalam komunitas kebaikan, receh yang terkumpul konsisten dihadirkan menjadi manfaat nyata bagi sesama.",
+      highlightTag: "Donasi Rutin",
+      hashtag: "#GakBanyakTapiBerdampak",
+      image: "/images/programs/brb/brb-01.webp",
+      donationUrl: "https://brb.jalanlangitfoundation.id/",
+    },
   ],
 };
