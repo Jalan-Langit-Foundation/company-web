@@ -15,8 +15,6 @@ export function Footer() {
   const pathname = usePathname();
   const currentYear = new Date().getFullYear();
 
-  // Link anchor ("/#id") di-scroll langsung jika elemennya ada di halaman yang sedang dibuka
-  // (mis. #legalitas ada di footer, tampil di semua halaman). Jika tidak ada, navigasi biasa.
   const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!href.startsWith("/#")) return;
 
@@ -72,7 +70,7 @@ export function Footer() {
 
             {/* Social Media Pill Buttons */}
             <div className="flex flex-wrap items-center gap-2 pt-2">
-              {SITE_CONFIG.socialLinks.map((social) => (
+              {SITE_CONFIG.socialLinks.map((social) =>
                 social.isExternal ? (
                   <a
                     key={social.name}
@@ -92,7 +90,7 @@ export function Footer() {
                     {social.name}
                   </Link>
                 )
-              ))}
+              )}
             </div>
           </div>
 
@@ -104,17 +102,31 @@ export function Footer() {
                 PROGRAM
               </h4>
               <ul className="flex flex-col gap-2.5 list-none m-0 p-0 text-sm">
-                {FOOTER_PROGRAM_LINKS.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      onClick={(e) => handleScroll(e, link.href)}
-                      className="text-[#A0A0A0] hover:text-[#6EB6D6] transition-colors inline-block"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
+                {FOOTER_PROGRAM_LINKS.map((link) => {
+                  const isExternal = link.href.startsWith("http");
+                  return (
+                    <li key={link.label}>
+                      {isExternal ? (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#A0A0A0] hover:text-[#6EB6D6] transition-colors inline-block"
+                        >
+                          {link.label}
+                        </a>
+                      ) : (
+                        <Link
+                          href={link.href}
+                          onClick={(e) => handleScroll(e, link.href)}
+                          className="text-[#A0A0A0] hover:text-[#6EB6D6] transition-colors inline-block"
+                        >
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 
