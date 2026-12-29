@@ -7,6 +7,11 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { PROGRAMS_SECTION_DATA } from "@/content/homepage";
 import { getProgramDetailBySlug } from "@/content/program-details";
 
+const EXTERNAL_PROGRAM_LINKS: Record<string, string> = {
+  qurma: "https://qurma.jalanlangitfoundation.id/",
+  brb: "https://brb.jalanlangitfoundation.id/",
+};
+
 export function ProgramsSection() {
   return (
     <section
@@ -28,15 +33,21 @@ export function ProgramsSection() {
         />
 
         {/* =========================================================
-            2. RESPONSIVE PROGRAM CARDS GRID (semua program tampil)
-               - Mobile (< 640px): 1 kartu per baris
-               - Tablet (640px - 1023px): 2 kartu per baris
-               - Desktop (>= 1024px): 3 kartu per baris
+2. RESPONSIVE PROGRAM CARDS GRID (semua program tampil)
+- Mobile (< 640px): 1 kartu per baris
+  - Tablet (640px - 1023px): 2 kartu per baris
+  - Desktop (>= 1024px): 3 kartu per baris
                Tinggi kartu seragam dalam satu baris (items-stretch).
             ========================================================= */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 items-stretch">
           {PROGRAMS_SECTION_DATA.programs.map((program) => {
             const hasDetailPage = Boolean(getProgramDetailBySlug(program.slug));
+            const externalHref =
+              EXTERNAL_PROGRAM_LINKS[program.slug.toLowerCase()] ||
+              (program.slug.toLowerCase().includes("qurma")
+                ? EXTERNAL_PROGRAM_LINKS.qurma
+                : undefined);
+            const hasActionLink = hasDetailPage || Boolean(externalHref);
             const detailHref = `/program/${program.slug}`;
 
             const cardBody = (
@@ -72,7 +83,7 @@ export function ProgramsSection() {
                   {/* Hashtag & Link Detail di Bagian Bawah */}
                   <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-[#3C95C8] font-semibold font-['Poppins',sans-serif]">
                     <span>{program.hashtag}</span>
-                    {hasDetailPage && (
+                    {hasActionLink && (
                       <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                         Detail
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -82,6 +93,20 @@ export function ProgramsSection() {
                 </div>
               </>
             );
+
+            if (externalHref) {
+              return (
+                <a
+                  key={program.id}
+                  href={externalHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-col h-full bg-white rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#3C95C8]/50 shadow-none hover:shadow-[0_12px_32px_rgba(0,0,0,0.07)] transition-all duration-300 hover:-translate-y-1"
+                >
+                  {cardBody}
+                </a>
+              );
+            }
 
             if (hasDetailPage) {
               return (
