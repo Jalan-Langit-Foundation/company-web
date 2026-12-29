@@ -11,6 +11,7 @@ interface ProgramItem {
   name: string;
   href: string;
   image: string;
+  isExternal?: boolean;
 }
 
 const PROGRAMS: ProgramItem[] = [
@@ -18,6 +19,18 @@ const PROGRAMS: ProgramItem[] = [
     name: "Langit Box",
     href: "/program/langit-box",
     image: "/images/programs/langit-box/langit-box-01.webp",
+  },
+  {
+    name: "QURMA",
+    href: "https://qurma.jalanlangitfoundation.id/",
+    image: "/images/programs/qurban/qurban-02.webp",
+    isExternal: true,
+  },
+  {
+    name: "Bukan Receh Biasa (BRB)",
+    href: "https://brb.jalanlangitfoundation.id/",
+    image: "/images/programs/brb/brb-01.webp",
+    isExternal: true,
   },
   {
     name: "Langit Scholarship",
@@ -53,26 +66,6 @@ const PROGRAMS: ProgramItem[] = [
 
 export function AboutProgramsSection() {
   const scrollRef = React.useRef<HTMLDivElement>(null);
-  const [isPaused, setIsPaused] = React.useState(false);
-
-  // Auto-slide setiap 2.5 detik (berhenti saat hover)
-  React.useEffect(() => {
-    if (isPaused) return;
-
-    const interval = setInterval(() => {
-      const container = scrollRef.current;
-      if (!container) return;
-
-      const maxScroll = container.scrollWidth - container.clientWidth;
-      if (container.scrollLeft >= maxScroll - 10) {
-        container.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        container.scrollBy({ left: 220, behavior: "smooth" });
-      }
-    }, 2500);
-
-    return () => clearInterval(interval);
-  }, [isPaused]);
 
   const handleScroll = (direction: "left" | "right") => {
     if (!scrollRef.current) return;
@@ -86,10 +79,26 @@ export function AboutProgramsSection() {
   return (
     <section
       aria-label="Program Kami"
-      className="w-full bg-gradient-to-t from-[#E6F2FA] via-[#F4F9FD] to-white py-16 sm:py-20 text-slate-900 relative overflow-hidden"
+      className="w-full bg-white py-16 sm:py-20 text-slate-900 relative overflow-hidden"
     >
-      {/* Aksen cahaya biru tipis lembut di bagian bawah */}
-      <div className="absolute inset-x-0 bottom-0 h-56 bg-[radial-gradient(ellipse_at_bottom,_rgba(60,149,200,0.12),_transparent_70%)] pointer-events-none" />
+      {/* Background gradasi cahaya biru lembut yang memudar mulus ke putih di atas & bawah */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 40% 60% at 0% 50%, rgba(186, 224, 245, 0.5) 0%, rgba(255, 255, 255, 0) 75%), radial-gradient(ellipse 40% 60% at 100% 50%, rgba(186, 224, 245, 0.5) 0%, rgba(255, 255, 255, 0) 75%)",
+        }}
+      />
+      {/* Lapisan fade putih tipis di tepi atas dan bawah agar tidak ada garis potong */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-white to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white to-transparent"
+      />
 
       <Container size="xl" className="relative z-10">
         <Reveal direction="up">
@@ -104,11 +113,7 @@ export function AboutProgramsSection() {
           </div>
         </Reveal>
 
-        <div
-          className="relative flex items-center"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
+        <div className="relative flex items-center">
           {/* Tombol Kiri */}
           <button
             type="button"
@@ -124,26 +129,49 @@ export function AboutProgramsSection() {
             ref={scrollRef}
             className="flex items-start gap-6 sm:gap-8 overflow-x-auto scroll-smooth snap-x snap-mandatory py-3 px-2 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {PROGRAMS.map((program) => (
-              <Link
-                key={program.name}
-                href={program.href}
-                className="group flex flex-col items-center text-center shrink-0 snap-center w-40 sm:w-44 md:w-48 focus:outline-none"
-              >
-                <div className="relative w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full overflow-hidden border-2 border-white ring-[3px] ring-[#3C95C8] shadow-md bg-white transition-all duration-300 group-hover:scale-105 group-hover:ring-[#2A78A6] group-hover:shadow-lg">
-                  <Image
-                    src={program.image}
-                    alt={program.name}
-                    fill
-                    sizes="(max-width: 640px) 128px, 160px"
-                    className="object-cover object-center transition-transform duration-300 group-hover:scale-110"
-                  />
-                </div>
-                <span className="mt-4 text-sm sm:text-base font-bold font-['Poppins',sans-serif] text-slate-800 group-hover:text-[#3C95C8] transition-colors">
-                  {program.name}
-                </span>
-              </Link>
-            ))}
+            {PROGRAMS.map((program) => {
+              const cardContent = (
+                <>
+                  <div className="relative w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full overflow-hidden border-2 border-white ring-[3px] ring-[#3C95C8] shadow-md bg-white transition-all duration-300 group-hover:scale-105 group-hover:ring-[#2A78A6] group-hover:shadow-lg">
+                    <Image
+                      src={program.image}
+                      alt={program.name}
+                      fill
+                      sizes="(max-width: 640px) 160px, 320px"
+                      quality={90}
+                      className="object-cover object-center transition-transform duration-300 group-hover:scale-110"
+                    />
+                  </div>
+                  <span className="mt-4 text-sm sm:text-base font-bold font-['Poppins',sans-serif] text-slate-800 group-hover:text-[#3C95C8] transition-colors">
+                    {program.name}
+                  </span>
+                </>
+              );
+
+              if (program.isExternal) {
+                return (
+                  <a
+                    key={program.name}
+                    href={program.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex flex-col items-center text-center shrink-0 snap-center w-40 sm:w-44 md:w-48 focus:outline-none"
+                  >
+                    {cardContent}
+                  </a>
+                );
+              }
+
+              return (
+                <Link
+                  key={program.name}
+                  href={program.href}
+                  className="group flex flex-col items-center text-center shrink-0 snap-center w-40 sm:w-44 md:w-48 focus:outline-none"
+                >
+                  {cardContent}
+                </Link>
+              );
+            })}
           </div>
 
           {/* Tombol Kanan */}
