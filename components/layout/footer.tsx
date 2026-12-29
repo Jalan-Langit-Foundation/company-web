@@ -15,15 +15,17 @@ export function Footer() {
   const pathname = usePathname();
   const currentYear = new Date().getFullYear();
 
+  // Link anchor ("/#id") di-scroll langsung jika elemennya ada di halaman yang sedang dibuka
+  // (mis. #legalitas ada di footer, tampil di semua halaman). Jika tidak ada, navigasi biasa.
   const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href.startsWith("/#") && pathname === "/") {
-      const targetId = href.replace("/#", "");
-      const element = document.getElementById(targetId);
-      if (element) {
-        e.preventDefault();
-        element.scrollIntoView({ behavior: "smooth" });
-        window.history.pushState(null, "", href);
-      }
+    if (!href.startsWith("/#")) return;
+
+    const targetId = href.replace("/#", "");
+    const element = document.getElementById(targetId);
+    if (element) {
+      e.preventDefault();
+      element.scrollIntoView({ behavior: "smooth" });
+      window.history.pushState(null, "", `#${targetId}`);
     }
   };
 

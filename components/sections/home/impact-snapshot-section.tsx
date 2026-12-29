@@ -44,7 +44,7 @@ function CounterCard({ stat, isVisible }: { stat: ImpactStat; isVisible: boolean
       : currentValue.toLocaleString("id-ID");
 
   return (
-    <div className="flex flex-col items-center justify-center text-center px-2 sm:px-4 lg:px-6 group overflow-hidden">
+    <div className="flex flex-col items-center justify-center text-center px-2 sm:px-4 lg:px-6 group">
       <div className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#3C95C8] font-['Poppins',sans-serif] tracking-tight drop-shadow-xs transition-transform duration-300 group-hover:scale-105 tabular-nums">
         {stat.prefix || ""}
         {formattedNumber}
@@ -57,9 +57,20 @@ function CounterCard({ stat, isVisible }: { stat: ImpactStat; isVisible: boolean
   );
 }
 
-export function ImpactSnapshotSection() {
+interface ImpactSnapshotSectionProps {
+  /**
+   * "section" (default): strip penuh dengan latar bergradasi, dipakai di homepage.
+   * "embedded": tampilan tanpa kotak untuk disisipkan di dalam section lain.
+   */
+  variant?: "section" | "embedded";
+}
+
+export function ImpactSnapshotSection({
+  variant = "section",
+}: ImpactSnapshotSectionProps) {
   const sectionRef = React.useRef<HTMLElement | null>(null);
   const [isVisible, setIsVisible] = React.useState(false);
+  const isEmbedded = variant === "embedded";
 
   React.useEffect(() => {
     const observer = new IntersectionObserver(
@@ -69,7 +80,7 @@ export function ImpactSnapshotSection() {
           observer.disconnect(); // Jalankan animasi sekali saat terlihat
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.1 }
     );
 
     if (sectionRef.current) {
@@ -79,62 +90,79 @@ export function ImpactSnapshotSection() {
     return () => observer.disconnect();
   }, []);
 
+  const desktopGrid = (
+    <div className="grid grid-cols-4 divide-x divide-slate-200/70">
+      {IMPACT_STATS.map((stat, index) => (
+        <CounterCard
+          key={stat.id || index}
+          stat={stat}
+          isVisible={isVisible}
+        />
+      ))}
+    </div>
+  );
+
+  const marqueeTrack = (
+    <div className="animate-marquee flex items-center">
+      {/* Looping Loop 1 */}
+      <div className="flex items-center flex-shrink-0">
+        {IMPACT_STATS.map((stat, index) => (
+          <div
+            key={`loop1-${stat.id || index}`}
+            className={cn(
+              "flex-shrink-0 flex items-center justify-center border-r border-slate-200/70",
+              isEmbedded ? "px-5 lg:px-6" : "w-[240px] sm:w-[280px] px-4"
+            )}
+          >
+            <CounterCard stat={stat} isVisible={isVisible} />
+          </div>
+        ))}
+      </div>
+
+      {/* Looping Loop 2 (Duplikasi untuk Seamless Infinite Loop) */}
+      <div className="flex items-center flex-shrink-0">
+        {IMPACT_STATS.map((stat, index) => (
+          <div
+            key={`loop2-${stat.id || index}`}
+            className={cn(
+              "flex-shrink-0 flex items-center justify-center border-r border-slate-200/70",
+              isEmbedded ? "px-5 lg:px-6" : "w-[240px] sm:w-[280px] px-4"
+            )}
+          >
+            <CounterCard stat={stat} isVisible={isVisible} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <section
       ref={sectionRef}
       id="impact-snapshot"
       aria-label="Ringkasan Dampak Kebaikan"
       className={cn(
-        "relative w-full overflow-hidden py-8 sm:py-10 lg:py-14",
-        "bg-[linear-gradient(110deg,#F6FAFD_0%,#FFFFFF_30%,#EDF7FD_50%,#FFFFFF_70%,#F6FAFD_100%)]",
-        "animate-gradient-flow",
-        "border-y border-slate-100 shadow-[0_2px_12px_rgba(60,149,200,0.03)]"
+        "relative w-full overflow-hidden",
+        isEmbedded
+          ? "bg-transparent py-2"
+          : "py-8 sm:py-10 lg:py-14 bg-[linear-gradient(110deg,#F6FAFD_0%,#FFFFFF_30%,#EDF7FD_50%,#FFFFFF_70%,#F6FAFD_100%)] animate-gradient-flow border-y border-slate-100 shadow-[0_2px_12px_rgba(60,149,200,0.03)]"
       )}
     >
-      {/* Tampilan Desktop: 4 Kolom Pas 1 Baris */}
+      {/* Tampilan Desktop */}
       <div className="hidden lg:block">
-        <Container size="xl" className="relative z-10">
-          <div className="grid grid-cols-4 divide-x divide-slate-200/70">
-            {IMPACT_STATS.map((stat, index) => (
-              <CounterCard
-                key={stat.id || index}
-                stat={stat}
-                isVisible={isVisible}
-              />
-            ))}
-          </div>
-        </Container>
+        {isEmbedded ? (
+          <div className="w-full overflow-hidden relative z-10">{marqueeTrack}</div>
+        ) : (
+          <Container size="xl" className="relative z-10">
+            {desktopGrid}
+          </Container>
+        )}
       </div>
 
       {/* Tampilan Mobile & Tablet: 1 Baris Penuh dengan Animasi Looping Kanan ke Kiri */}
       <div className="block lg:hidden w-full overflow-hidden relative z-10">
-        <div className="animate-marquee flex items-center">
-          {/* Looping Loop 1 */}
-          <div className="flex items-center flex-shrink-0">
-            {IMPACT_STATS.map((stat, index) => (
-              <div
-                key={`loop1-${stat.id || index}`}
-                className="w-[240px] sm:w-[280px] px-4 flex-shrink-0 flex items-center justify-center border-r border-slate-200/70"
-              >
-                <CounterCard stat={stat} isVisible={isVisible} />
-              </div>
-            ))}
-          </div>
-
-          {/* Looping Loop 2 (Duplikasi untuk Seamless Infinite Loop) */}
-          <div className="flex items-center flex-shrink-0">
-            {IMPACT_STATS.map((stat, index) => (
-              <div
-                key={`loop2-${stat.id || index}`}
-                className="w-[240px] sm:w-[280px] px-4 flex-shrink-0 flex items-center justify-center border-r border-slate-200/70"
-              >
-                <CounterCard stat={stat} isVisible={isVisible} />
-              </div>
-            ))}
-          </div>
-        </div>
+        {marqueeTrack}
       </div>
     </section>
   );
 }
-

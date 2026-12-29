@@ -28,7 +28,7 @@ export function FinalCtaSection() {
           </h2>
 
           {/* Supporting Copy (Satu paragraf dengan ganti baris tanpa space antar alinea) */}
-          <p className="mt-3 text-sm sm:text-base text-[#555555] font-['Lato',sans-serif] max-w-xl mx-auto leading-relaxed whitespace-pre-line">
+          <p className="mt-4 sm:mt-5 text-sm sm:text-base text-[#555555] font-['Lato',sans-serif] max-w-xl mx-auto leading-7 whitespace-pre-line">
             {FINAL_CTA_CONFIG.description}
           </p>
 
@@ -45,11 +45,11 @@ export function FinalCtaSection() {
               {FINAL_CTA_CONFIG.primaryAction.label}
             </Button>
 
+            {/* Mengarah ke halaman Kolaborasi (halaman terpisah) */}
             <Button
               variant="outline"
               size="md"
-              href={FINAL_CTA_CONFIG.secondaryAction.href}
-              external={FINAL_CTA_CONFIG.secondaryAction.isExternal}
+              href="/kolaborasi"
               leftIcon={<Handshake className="w-4 h-4 text-[#3C95C8]" />}
               className="w-full sm:w-auto bg-transparent text-[#3C95C8] border-2 border-[#3C95C8] hover:bg-[#EAF5FB] shadow-sm hover:shadow-md transition-all font-semibold text-sm px-6"
             >
