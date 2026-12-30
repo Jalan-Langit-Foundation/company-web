@@ -2,7 +2,22 @@ import { NavLink } from "@/types";
 
 export const NAVBAR_LINKS: NavLink[] = [
   { label: "Tentang Kami", href: "/" },
-  { label: "Program", href: "/program" },
+  {
+    label: "Program",
+    href: "/program",
+    children: [
+      { label: "Semua Program", href: "/program" },
+      { label: "Langit Box", href: "/program/langit-box" },
+      { label: "Langit Scholarship", href: "/program" },
+      { label: "SERASI", href: "/program" },
+      { label: "Hadiah Kebahagiaan", href: "/program" },
+      { label: "Zakat", href: "/program" },
+      { label: "Jalan Langit Peduli", href: "/program" },
+      { label: "QURMA", href: "https://qurma.jalanlangitfoundation.id/" },
+      { label: "Ramadhan Bahagia", href: "/program" },
+      { label: "BRB", href: "https://brb.jalanlangitfoundation.id/" },
+    ],
+  },
   { label: "Cerita Dampak", href: "/cerita-dampak" },
   { label: "Kolaborasi", href: "/kolaborasi" },
   { label: "Berita", href: "/news" },

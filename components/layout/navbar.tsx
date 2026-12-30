@@ -29,6 +29,9 @@ function isHrefActive(pathname: string, href: string): boolean {
   // Link anchor di homepage tidak ditandai aktif berdasarkan URL
   if (href.includes("#")) return false;
 
+  // Link eksternal tidak pernah ditandai aktif
+  if (href.startsWith("http")) return false;
+
   return matchesPath(pathname, href);
 }
 
@@ -149,7 +152,12 @@ export function Navbar() {
                 const isMenuOpen = activeDropdown === item.href;
 
                 return (
-                  <li key={item.href} className="relative h-full flex items-center">
+                  <li
+                    key={item.href}
+                    className="relative h-full flex items-center"
+                    onMouseEnter={() => setActiveDropdown(item.href)}
+                    onMouseLeave={() => setActiveDropdown(null)}
+                  >
                     <button
                       type="button"
                       onClick={() => toggleDropdown(item.href)}
@@ -183,12 +191,15 @@ export function Navbar() {
                     >
                       <div className="bg-white rounded-2xl p-2 shadow-xl border border-slate-100 ring-1 ring-black/5 flex flex-col gap-1">
                         {item.children?.map((child) => {
-                          const isChildActive = isHrefActive(pathname, child.href);
+                          const isExternal = child.href.startsWith("http");
+                          const isChildActive = !isExternal && isHrefActive(pathname, child.href);
 
                           return (
                             <Link
-                              key={child.href}
+                              key={child.label}
                               href={child.href}
+                              target={isExternal ? "_blank" : undefined}
+                              rel={isExternal ? "noopener noreferrer" : undefined}
                               onClick={handleNavClick}
                               className={cn(
                                 "flex flex-col px-3.5 py-2.5 rounded-xl transition-colors group",
@@ -327,12 +338,15 @@ export function Navbar() {
                       )}
                     >
                       {item.children?.map((child) => {
-                        const isChildActive = isHrefActive(pathname, child.href);
+                        const isExternal = child.href.startsWith("http");
+                        const isChildActive = !isExternal && isHrefActive(pathname, child.href);
 
                         return (
                           <Link
-                            key={child.href}
+                            key={child.label}
                             href={child.href}
+                            target={isExternal ? "_blank" : undefined}
+                            rel={isExternal ? "noopener noreferrer" : undefined}
                             onClick={handleNavClick}
                             className={cn(
                               "px-2.5 py-1.5 rounded-sm text-xs font-medium transition-colors font-['Poppins',sans-serif]",
