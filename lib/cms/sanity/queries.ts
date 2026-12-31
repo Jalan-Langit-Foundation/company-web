@@ -15,7 +15,7 @@ const NEWS_PROJECTION = `{
   location,
   beneficiaries,
   program,
-  excerpt,
+  "excerpt": coalesce(excerpt, pt::text(content)[0...160] + "..."),
   content,
   distributionTable,
   ctaText,
@@ -25,7 +25,7 @@ const NEWS_PROJECTION = `{
   status
 }`;
 
-// Projection ringan untuk kartu berita di homepage dan sidebar.
+// Projection ringan untuk kartu berita di homepage, halaman program, dan sidebar.
 // Content lengkap, tabel distribusi, dan CTA hanya diambil pada halaman detail.
 const NEWS_CARD_PROJECTION = `{
   _id,
@@ -35,6 +35,8 @@ const NEWS_CARD_PROJECTION = `{
   category,
   date,
   location,
+  program,
+  "excerpt": coalesce(excerpt, pt::text(content)[0...160] + "..."),
   coverImage,
   status
 }`;
@@ -133,4 +135,3 @@ const FEATURED_VIDEO_PROJECTION = `{
  * diurutkan berdasarkan field order ascending, lalu tanggal pembuatan descending.
  */
 export const ALL_FEATURED_VIDEOS_QUERY = `*[_type == "featuredVideo" && (!defined(status) || status == "published")] | order(order asc, _createdAt desc) ${FEATURED_VIDEO_PROJECTION}`;
-

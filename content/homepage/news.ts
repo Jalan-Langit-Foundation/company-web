@@ -27,7 +27,7 @@ export const LATEST_NEWS_DATA: {
     highlight: "Jalan Langit Foundation",
   },
   supportingCopy:
-    "Yuk, jadi yang paling tahu tentang aksi kemanusiaan, penyaluran program, dan kisah inspiratif terbaru kami.",
+    "Setiap kebaikan meninggalkan jejak. Mari menyaksikan bagaimana kepedulian kita hari ini menjadi harapan baru bagi sesama.",
   viewAllText: "Lihat Semua Berita",
   viewAllUrl: "/news",
 

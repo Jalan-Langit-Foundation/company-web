@@ -11,28 +11,32 @@
 
 **Jalan Langit Foundation** adalah website profil organisasi dan portal berita untuk Yayasan Jalan Langit. Website ini memperkenalkan identitas yayasan, program sosial, pendidikan, kemanusiaan, dan pemberdayaan, sekaligus menyediakan ruang bagi tim media untuk mengelola berita secara mandiri melalui **Sanity Headless CMS**.
 
-Konten berita yang diterbitkan di Sanity ditampilkan di homepage dan halaman detail tanpa perlu mengubah kode atau deploy ulang. Gambar berita diambil dari Sanity CDN, dilengkapi alternative text, dan halaman diperbarui melalui on-demand revalidation.
+Konten berita yang diterbitkan di Sanity ditampilkan di homepage, halaman daftar berita, dan halaman detail tanpa perlu mengubah kode atau deploy ulang. Gambar berita diambil dari Sanity CDN, dilengkapi alternative text, dan halaman diperbarui melalui on-demand revalidation.
 
 ---
 
 ## Fitur Utama
 
+- **Navigasi Multi-Halaman** - Setiap menu navbar (Tentang Kami, Program, Cerita Dampak, Kolaborasi, Berita, Kontak) memiliki halaman sendiri, dengan penanda menu aktif berdasarkan URL.
 - **Profil Yayasan** - Informasi organisasi, visi misi, nilai L.A.N.G.I.T, legalitas, kontak, dan kanal sosial.
 - **Program Sosial** - Langit Box, Langit Scholarship, Jalan Langit Peduli, Qurban, Ramadhan, Zakat, dan program lainnya.
-- **Portal Berita Dinamis** - Berita homepage dan detail diambil dari Sanity berdasarkan tanggal publikasi.
+- **Cerita Dampak** - Video dokumentasi, ringkasan angka dampak, dan kisah penerima manfaat.
+- **Portal Berita Dinamis** - Berita homepage, daftar berita dengan pagination, dan detail diambil dari Sanity berdasarkan tanggal publikasi.
 - **Sanity Headless CMS** - Tim dapat mengelola judul, slug, tanggal, kategori, lokasi, ringkasan, foto, alternative text, isi artikel, tabel distribusi, dan CTA.
 - **Optimasi Pengambilan Data** - Homepage memakai query kartu ringan dan tetap menampilkan 8 berita sesuai layout.
 - **Related News** - Halaman detail mengambil berita terkait secara terpisah dan paralel.
 - **Optimasi Gambar** - Asset Sanity CDN memakai ukuran dan kualitas sesuai konteks tampilan.
 - **On-Demand Revalidation** - Webhook Sanity memperbarui cache setelah berita diterbitkan atau diperbarui.
 - **SEO & Accessibility** - Metadata, canonical URL, Open Graph, sitemap, robots, structured data, alt text, dan focus state.
-- **Reveal Animation** - Section homepage muncul saat memasuki viewport dengan animasi fade-in.
+- **Reveal Animation** - Section pada homepage dan halaman menu muncul saat memasuki viewport dengan animasi fade-in.
 
 ---
 
 ## Tech Stack & Arsitektur
 
 Project menggunakan Next.js App Router dengan pemisahan UI, konten statis, domain model, service layer, dan integrasi CMS.
+
+Dokumentasi arsitektur lengkap ada di [docs/arsitektur.md](docs/arsitektur.md).
 
 ### Frontend
 
@@ -64,9 +68,10 @@ flowchart LR
     C --> D[lib/cms/sanity]
     D --> E[lib/services/news.service.ts]
     E --> F[Homepage]
-    E --> G[News Detail]
-    A -->|Webhook + Secret| H[/api/revalidate]
-    H --> I[Revalidate news tags & routes]
+    E --> G[News List]
+    E --> H[News Detail]
+    A -->|Webhook + Secret| I[/api/revalidate]
+    I --> J[Revalidate news tags & routes]
 ~~~
 
 ---
@@ -89,7 +94,7 @@ Dokumen **news** di Sanity mendukung:
 | **ctaText**, **ctaButtonLabel**, **ctaButtonUrl** | Ajakan dan tombol aksi. |
 | **status** | Status publikasi, termasuk **published**. |
 
-Homepage menggunakan projection ringan. Isi lengkap, tabel distribusi, dan CTA hanya diambil pada halaman detail.
+Homepage dan halaman daftar berita menggunakan projection ringan. Isi lengkap, tabel distribusi, dan CTA hanya diambil pada halaman detail.
 
 ---
 
@@ -97,30 +102,48 @@ Homepage menggunakan projection ringan. Isi lengkap, tabel distribusi, dan CTA h
 
 ~~~text
 company-web/
+├── .github/workflows/                # Konfigurasi CI workflow
 ├── app/                              # Next.js App Router
 │   ├── api/revalidate/               # Webhook on-demand revalidation
-│   ├── news/[id]/                    # Halaman detail berita
+│   ├── tentang-kami/                 # Halaman Tentang Kami (profil, visi misi, nilai)
+│   ├── program/                      # Halaman Program
+│   ├── cerita-dampak/                # Halaman Cerita Dampak (video, statistik, kisah)
+│   ├── kolaborasi/                   # Halaman Kolaborasi
+│   ├── kontak/                       # Halaman Kontak
+│   ├── news/                         # Daftar berita (pagination)
+│   │   └── [id]/                     # Halaman detail berita
+│   ├── fonts.css                     # Konfigurasi font
+│   ├── globals.css                   # Styling global
+│   ├── icon.png                      # Icon aplikasi
 │   ├── layout.tsx                    # Root layout dan metadata
 │   ├── page.tsx                      # Homepage
 │   ├── robots.ts                     # Robots metadata
 │   └── sitemap.ts                    # Sitemap dinamis
 ├── components/
-│   ├── layout/                       # Navbar, footer, CTA, scroll behavior
-│   ├── sections/home/                # Section homepage
-│   ├── sections/news/                # Konten dan sidebar berita
+│   ├── layout/                       # Navbar, footer, CTA, scroll behavior, floating widget
+│   ├── sections/home/                # Section landing page, dipakai ulang di halaman menu
+│   ├── sections/news/                # Konten, sidebar, dan kartu berita
 │   └── ui/                           # Komponen UI reusable
 ├── content/homepage/                 # Konten statis homepage
+├── docs/                             # Dokumentasi arsitektur
+├── hooks/                            # Custom hooks (autoplay, horizontal scroll, about values)
 ├── lib/
-│   ├── cms/sanity/                   # Client, config, query, mapper, image, schema
+│   ├── cms/sanity/                   # Client, config, query, mapper, image, schema (news, impactStory, featuredVideo)
 │   ├── data/                         # Site config dan navigasi
-│   ├── domain/                       # Domain model seperti NewsItem
-│   └── services/                     # Service layer berita
+│   ├── domain/                       # Domain model (NewsItem, ImpactStory, FeaturedVideo)
+│   ├── services/                     # Service layer (news, impact-story, featured-video)
+│   ├── stores/                       # State store (floating CTA)
+│   └── utils.ts                      # Utility helper
 ├── public/images/                    # Asset brand, hero, news, dan programs
+├── types/                            # Definisi tipe data TypeScript
 ├── sanity.config.ts                  # Konfigurasi Sanity Studio
 ├── sanity.cli.ts                     # Konfigurasi CLI dan deployment Studio
 ├── next.config.ts                    # Remote image patterns
 ├── .env.example                      # Template environment variable
+├── AGENTS.md                         # Panduan pengembangan agen/AI
+├── CLAUDE.md                         # Panduan konteks proyek
 ├── CONTRIBUTING.md                   # Aturan kontribusi dan workflow PR
+├── DESIGN.md                         # Panduan sistem desain
 └── README.md                         # Dokumentasi project
 ~~~
 
@@ -223,10 +246,16 @@ Endpoint tersebut merevalidasi tag **news**, berita terkait, homepage, dan halam
 
 | Route | Keterangan |
 | :--- | :--- |
-| **/** | Homepage profil yayasan dan berita terbaru. |
+| **/** | Homepage: hero, ringkasan dampak, teaser tentang kami, berita terbaru, dan ajakan donasi. |
+| **/tentang-kami** | Profil yayasan, visi misi, dan nilai L.A.N.G.I.T. |
+| **/program** | Program sosial, pendidikan, kemanusiaan, dan pemberdayaan. |
+| **/cerita-dampak** | Video dokumentasi, ringkasan angka dampak, dan kisah penerima manfaat. |
+| **/kolaborasi** | Informasi dan ajakan berkolaborasi. |
+| **/news** | Daftar berita dengan pagination (**/news?page=2**). |
 | **/news/[id]** | Detail berita berdasarkan slug atau ID Sanity. |
+| **/kontak** | Kontak dan ajakan donasi. |
 | **/api/revalidate** | Endpoint internal cache revalidation. |
-| **/sitemap.xml** | Sitemap website dan berita published. |
+| **/sitemap.xml** | Sitemap halaman menu dan berita published. |
 | **/robots.txt** | Konfigurasi crawling search engine. |
 
 ---

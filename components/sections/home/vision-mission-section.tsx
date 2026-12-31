@@ -6,8 +6,16 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { VISION_MISSION_DATA, type MissionPoint } from "@/content/homepage";
 import { useAboutValues } from "@/hooks";
 
-export function VisionMissionSection() {
-  const { isExpanded } = useAboutValues();
+interface VisionMissionSectionProps {
+  /** Selalu tampil tanpa menunggu tombol "Baca Selengkapnya" (halaman /tentang-kami). */
+  alwaysExpanded?: boolean;
+}
+
+export function VisionMissionSection({
+  alwaysExpanded = false,
+}: VisionMissionSectionProps) {
+  const { isExpanded: storeExpanded } = useAboutValues();
+  const isExpanded = alwaysExpanded || storeExpanded;
 
   return (
     <div
