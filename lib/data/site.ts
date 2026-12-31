@@ -6,7 +6,7 @@ export const SITE_CONFIG = {
   tagline: "#BergandenganLangitkanKebaikan",
   url: "https://www.jalanlangitfoundation.id",
   description:
-    "Kami menggerakkan kebaikan melalui program sosial, pendidikan, kemanusiaan, dan pemberdayaan untuk menghadirkan manfaat nyata bagi masyarakat.",
+    "Menggerakkan kebaikan melalui program sosial, pendidikan, kemanusiaan, dan pemberdayaan untuk menghadirkan manfaat nyata bagi masyarakat.",
   legal: {
     institution: {
       title: "Legalitas Kelembagaan",
